@@ -108,13 +108,13 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         return null
     }
 
-    /** A copy of the button's first picture with its colour, so drawing it
-     *  here leaves the original be. A widget often colours a black icon. */
+    /** A grey copy of the button's first picture, so drawing it here leaves
+     *  the original be. */
     private fun picture(button: View): Drawable? {
         val image = walk(button).filterIsInstance<ImageView>().firstOrNull { it.drawable != null } ?: return null
         val d = image.drawable.constantState?.newDrawable()?.mutate() ?: image.drawable
-        image.imageTintList?.let { d.setTintList(it) }
-        image.colorFilter?.let { d.colorFilter = it }
+        d.colorFilter = null
+        d.setTint(GREY)
         return d
     }
 
@@ -122,7 +122,7 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         if (keys.isEmpty()) return super.dispatchDraw(canvas)
         if (shown.isEmpty()) return
         val cell = width / shown.size.toFloat()
-        val half = min(cell, height.toFloat()) * 0.2f
+        val half = min(min(cell, height.toFloat()) * 0.4f, ICON_DP / 2 * resources.displayMetrics.density)
         val cy = height / 2f
         shown.forEachIndexed { i, (_, d) ->
             val cx = cell * i + cell / 2
@@ -159,6 +159,13 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         val i = (x / cell).toInt().coerceIn(0, shown.size - 1)
         val r = min(cell, height.toFloat()) / 2
         return if (abs(x - (cell * i + cell / 2)) <= r && abs(y - height / 2f) <= r) i else -1
+    }
+
+    private companion object {
+        /** Quiet beside the text of the other widgets on a dark page. */
+        const val GREY = 0xFF7A7A7A.toInt()
+        /** The size of an icon in Android's own bars. */
+        const val ICON_DP = 24f
     }
 
     private fun walk(v: View): Sequence<View> = sequence {
