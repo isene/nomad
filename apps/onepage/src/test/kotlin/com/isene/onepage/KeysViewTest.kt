@@ -53,21 +53,27 @@ class KeysViewTest {
     }
 
     @Test
-    fun only_the_picked_buttons_show_and_each_tap_presses_its_own() {
+    fun the_picked_buttons_slide_out_of_a_drawer_and_each_tap_presses_its_own() {
         val pressed = mutableListOf<String>()
         val v = widget(pressed)
         place(v, 600, 300)
         assertEquals(listOf("lock", "unlock", "climate"), v.buttons())
         v.pick(listOf("lock", "climate"))
-        // A smaller box: the widget's views keep the size they were picked at.
-        place(v, 300, 100)
-        assertEquals(600, v.getChildAt(0).width)
-        tap(v, 50f, 50f)
-        tap(v, 250f, 50f)
+        // A lower box: the widget's views keep the size they were picked at.
+        place(v, 600, 100)
+        assertEquals(300, v.getChildAt(0).height)
+        // Three slots of 200: the handle, lock, climate. Shut, only the handle
+        // takes a touch, and the rest goes on to the home page.
+        assertEquals(false, tap(v, 500f, 50f))
+        assertEquals(true, tap(v, 100f, 50f))
+        tap(v, 300f, 50f)
+        // Pressing a button shuts the drawer.
+        assertEquals(false, tap(v, 500f, 50f))
+        tap(v, 100f, 50f)
+        tap(v, 500f, 50f)
         assertEquals(listOf("lock", "climate"), pressed)
-        // Between the two, the touch goes on to the home page.
-        assertEquals(false, tap(v, 150f, 50f))
-        assertEquals(2, pressed.size)
+        tap(v, 100f, 50f)
+        assertEquals(false, tap(v, 200f, 50f))
     }
 
     @Test

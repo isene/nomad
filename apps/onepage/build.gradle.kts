@@ -157,8 +157,8 @@ android {
         applicationId = "com.isene.onepage"
         minSdk = 30
         targetSdk = 35
-        versionCode = 28
-        versionName = "0.14.1"
+        versionCode = 29
+        versionName = "0.15.0"
         ndk { abiFilters += androidAbis.keys }
     }
 

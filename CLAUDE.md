@@ -504,7 +504,8 @@ when building the core. Same rule as the rest of Fe₂O₃.
   every change to the panel.
 - Every hosted widget is a `KeysView` (`HomeActivity` makes them). With
   buttons ticked under **Buttons…** it draws none of the widget's layout,
-  only each ticked button's picture, grey and 24 dp at most. A
+  only a drawer: the widget app's icon in grey, which slides the ticked
+  buttons' pictures out beside it (grey, 24 dp at most). A
   button is found by its content description, and a tap calls
   `performClick` on it. The widget's views stay laid out at the size they
   had when the buttons were ticked (`Prefs.keys`: "w h", then one button a
