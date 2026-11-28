@@ -6,7 +6,9 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
@@ -39,6 +41,7 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
 
     /** The drawer's handle, and how far its buttons are out: 0 shut, 1 open. */
     private var handle: Drawable? = null
+    private var handleScale = 1f
     private var open = false
     private var slid = 0f
     private var slide: ValueAnimator? = null
@@ -129,13 +132,22 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         return d
     }
 
-    /** The widget app's own icon, grey and dim like the buttons. */
+    /** The widget app's own icon, grey and dim like the buttons, without the
+     *  tile Android puts behind it: the one-colour layer an app gives for
+     *  themed icons, or else its front layer in grey. */
     private fun appIcon(): Drawable? {
         val pkg = appWidgetInfo?.provider?.packageName ?: return null
         val icon = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull() ?: return null
         val grey = ColorMatrix().apply { setSaturation(0f) }
         grey.postConcat(ColorMatrix().apply { setScale(DIM, DIM, DIM, 1f) })
-        return icon.mutate().apply { colorFilter = ColorMatrixColorFilter(grey) }
+        val adaptive = icon as? AdaptiveIconDrawable
+            ?: return icon.mutate().apply { colorFilter = ColorMatrixColorFilter(grey) }
+        val mono = if (Build.VERSION.SDK_INT >= 33) adaptive.monochrome else null
+        val layer = mono?.mutate()?.apply { setTint(GREY) }
+            ?: adaptive.foreground?.mutate()?.apply { colorFilter = ColorMatrixColorFilter(grey) }
+            ?: return null
+        handleScale = LAYER
+        return layer
     }
 
     private fun slideTo(next: Boolean) {
@@ -164,11 +176,12 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         if (keys.isEmpty()) return super.dispatchDraw(canvas)
         val half = min(min(cell(), height.toFloat()) * 0.4f, ICON_DP / 2 * resources.displayMetrics.density)
         val cy = height / 2f
-        fun put(d: Drawable?, cx: Float) {
-            d?.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
+        fun put(d: Drawable?, cx: Float, scale: Float = 1f) {
+            val h = half * scale
+            d?.setBounds((cx - h).toInt(), (cy - h).toInt(), (cx + h).toInt(), (cy + h).toInt())
             d?.draw(canvas)
         }
-        put(handle, slotX(0))
+        put(handle, slotX(0), handleScale)
         if (slid > 0f) shown.forEachIndexed { i, (_, d) ->
             d?.alpha = (slid * 255).toInt()
             put(d, slotX(0) + (slotX(i + 1) - slotX(0)) * slid)
@@ -218,6 +231,8 @@ class KeysView(context: Context) : AppWidgetHostView(context) {
         /** How bright the grey app icon is, against its own colours. */
         const val DIM = 0.55f
         const val SLIDE_MS = 150L
+        /** A layer of an app icon is 108 dp round the 72 dp middle that shows. */
+        const val LAYER = 1.5f
     }
 
     private fun walk(v: View): Sequence<View> = sequence {
