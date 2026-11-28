@@ -502,6 +502,16 @@ when building the core. Same rule as the rest of Fe₂O₃.
   - Run it before every APK that goes to the phone.
 - Not seen on a phone by Claude: there is no emulator here. Say so after
   every change to the panel.
+- Every hosted widget is a `KeysView` (`HomeActivity` makes them). With
+  buttons ticked under **Buttons…** it draws none of the widget's layout,
+  only each ticked button's picture, with the tint its `ImageView` had. A
+  button is found by its content description, and a tap calls
+  `performClick` on it. The widget's views stay laid out at the size they
+  had when the buttons were ticked (`Prefs.keys`: "w h", then one button a
+  line), so a smaller box never swaps in a layout without them. Asked on
+  2026-11-28 for a car app's widget; it names no app, so any widget works.
+- adb cannot pinch: SELinux refuses `sendevent` on the touch panel. Only a
+  one-finger drag can be done from the laptop.
 
 ### tock (in gluon, package com.isene.tock)
 

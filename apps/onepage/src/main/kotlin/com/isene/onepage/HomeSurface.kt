@@ -438,6 +438,7 @@ class HomeSurface(context: Context) : FrameLayout(context) {
         val host = widgetHost ?: return false
         val info = widgetManager?.getAppWidgetInfo(appWidgetId) ?: return false
         val view = host.createView(context, appWidgetId, info)
+        (view as? KeysView)?.load(Prefs.keys(context, appWidgetId))
         val lp = LayoutParams(w.coerceAtLeast(minSizePx), h.coerceAtLeast(minSizePx)).apply {
             leftMargin = x
             topMargin = y
@@ -453,6 +454,7 @@ class HomeSurface(context: Context) : FrameLayout(context) {
         removeView(e.view)
         entries.remove(e)
         widgetHost?.deleteAppWidgetId(e.appWidgetId)
+        Prefs.setKeys(context, e.appWidgetId, null)
         invalidate()
         onPersist?.invoke()
     }
@@ -469,15 +471,16 @@ class HomeSurface(context: Context) : FrameLayout(context) {
      *  layout. Event-driven: only on add/restore/resize-commit. */
     private fun commitSizeHint(e: Entry) {
         val lp = e.view.layoutParams as LayoutParams
-        val wDp = (lp.width / density).roundToInt()
-        val hDp = (lp.height / density).roundToInt()
+        val keys = e.view as? KeysView
+        val wDp = ((keys?.layoutW(lp.width) ?: lp.width) / density).roundToInt()
+        val hDp = ((keys?.layoutH(lp.height) ?: lp.height) / density).roundToInt()
         @Suppress("DEPRECATION")
         e.view.updateAppWidgetSize(null, wDp, hDp, wDp, hDp)
     }
 
-    // ---- long-press popup: Remove ----
+    // ---- long-press popup: Buttons, Remove ----
     // Resize is pinch-only (two-finger, per-axis): a dialog control adds
-    // nothing pinch doesn't already do, so the popup is just Remove.
+    // nothing pinch doesn't already do.
 
     /** Popups over a Theme.Wallpaper activity need a real theme. */
     private fun dialogContext(): Context =
@@ -496,12 +499,33 @@ class HomeSurface(context: Context) : FrameLayout(context) {
 
     private fun showWidgetMenu(e: Entry) {
         val menu = PopupMenu(dialogContext(), e.view)
+        val keys = e.view as? KeysView
+        if (keys != null && keys.buttons().isNotEmpty()) menu.menu.add("Buttons…")
         menu.menu.add("Remove")
         menu.setOnMenuItemClickListener { item ->
-            if (item.title.toString() == "Remove") removeWidget(e)
+            when (item.title.toString()) {
+                "Remove" -> removeWidget(e)
+                "Buttons…" -> if (keys != null) pickKeys(e, keys)
+            }
             true
         }
         menu.show()
+    }
+
+    /** Tick the buttons the widget shows alone; none gives the whole widget back. */
+    private fun pickKeys(e: Entry, v: KeysView) {
+        val all = v.buttons()
+        val on = BooleanArray(all.size) { all[it] in v.keys }
+        android.app.AlertDialog.Builder(dialogContext())
+            .setTitle("Show only these buttons")
+            .setMultiChoiceItems(all.toTypedArray(), on) { _, i, checked -> on[i] = checked }
+            .setPositiveButton("OK") { _, _ ->
+                v.pick(all.filterIndexed { i, _ -> on[i] })
+                Prefs.setKeys(context, e.appWidgetId, v.saved())
+                commitSizeHint(e)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     // ---- edit-mode borders ----

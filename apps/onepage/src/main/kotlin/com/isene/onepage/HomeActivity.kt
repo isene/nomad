@@ -4,6 +4,7 @@ import android.app.Activity
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import uniffi.fe2o3_mobile_core.Layout
@@ -39,7 +40,9 @@ class HomeActivity : Activity() {
         }
 
         widgetManager = AppWidgetManager.getInstance(this)
-        host = AppWidgetHost(this, HOST_ID)
+        host = object : AppWidgetHost(this, HOST_ID) {
+            override fun onCreateView(c: Context, id: Int, w: AppWidgetProviderInfo?) = KeysView(c)
+        }
 
         surface = HomeSurface(this).apply {
             widgetHost = this@HomeActivity.host

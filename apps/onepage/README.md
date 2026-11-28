@@ -61,6 +61,9 @@ your home screen.
   - drag a widget to move it,
   - two-finger pinch to resize (width and height independently, no aspect lock),
   - long-press a widget to remove it,
+  - long-press a widget → **Buttons…** to show only the buttons you tick: their
+    icons in a row on a clear background, each tap passed to the widget's own
+    button, and a touch between them left to the home page,
   - **+ Widget** lists *every* installed widget (not just the system ones),
   - **Done** / Back / long-press-empty all exit and save.
 - **Floating home button** — a small translucent pill, bottom-center over every

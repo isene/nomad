@@ -11,6 +11,7 @@ object Prefs {
     private const val KEY_FOLDER_COLS = "folder_cols"
     private const val KEY_QUIET = "quiet_apps"
     private const val KEY_EDGE_PAUSED = "edge_paused"
+    private const val KEY_KEYS = "keys_"
 
     fun setupDone(c: Context): Boolean =
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SETUP_DONE, false)
@@ -74,6 +75,15 @@ object Prefs {
 
     /** True from the moment OnePage switched its service off for such an
      *  app until the home page switched it on again. */
+    /** The buttons a widget shows alone, as `KeysView.saved` writes them. */
+    fun keys(c: Context, appWidgetId: Int): String? =
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_KEYS + appWidgetId, null)
+
+    fun setKeys(c: Context, appWidgetId: Int, v: String?) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_KEYS + appWidgetId, v).apply()
+    }
+
     fun edgePaused(c: Context): Boolean =
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_EDGE_PAUSED, false)
 
