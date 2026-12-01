@@ -94,6 +94,14 @@ class BoardOnAndroidTest {
         assertEquals(emptySet<Int>(), closes("3rd time\n3.5 is more\n  7\n! ls"))
     }
 
+    @Test
+    fun running_an_items_command_answers_it() {
+        val moves = listOf(1 to "`! /tmp/key.sh` checks the key.", 2 to "Shall I go?", 3 to "`! /tmp/up.sh  --all` uploads.")
+        assertEquals(setOf(1), ran("! /tmp/key.sh", moves))
+        assertEquals(setOf(3), ran("!  /tmp/up.sh --all ", moves))
+        assertEquals(emptySet<Int>(), ran("! /tmp/other.sh\n1 yes", moves))
+    }
+
     private fun yours(at: Long, vararg nums: Int, state: String = "YOURS") =
         Session("ci", state, "", null, "", "", at, null, nums.map { it to "Item $it?" })
 

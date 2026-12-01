@@ -143,6 +143,15 @@ fun closes(text: String): Set<Int> = text.lines().mapNotNull { line ->
     Regex("""^\s*(\d+) +\S""").find(line)?.groupValues?.get(1)?.toIntOrNull()
 }.toSet()
 
+/** The items whose `! command` a message runs. The laptop closes each one
+ *  once its command has run, so they leave the list at once. Any run of
+ *  spaces counts as one, as on the laptop. */
+fun ran(text: String, moves: List<Pair<Int, String>>): Set<Int> {
+    fun norm(c: String) = c.trim().removePrefix("!").trim().split(Regex("""\s+""")).joinToString(" ")
+    val cmds = text.lines().filter { it.trimStart().startsWith("!") }.map(::norm).toSet()
+    return moves.filter { (_, t) -> command(t)?.let { norm(it) in cmds } == true }.map { it.first }.toSet()
+}
+
 /** Items answered from the phone leave the list at once. Those a message
  *  answered stay out while its line shows under the session, until the
  *  session has ended a turn after it picked the message up. A dropped item
@@ -386,7 +395,7 @@ object Board {
     fun send(ctx: Context, tag: String, text: String) {
         val address = Store(ctx).address
         val app = ctx.applicationContext
-        val nums = answers(text)
+        val nums = answers(text) + ran(text, raw.find { it.tag == tag }?.moves.orEmpty())
         val shut = closes(text)
         val dropping = raw.find { it.tag == tag }?.moves.orEmpty().filter { it.first in shut }
         tracker.sending(tag, now(), text)
