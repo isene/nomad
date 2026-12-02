@@ -176,4 +176,20 @@ class RulesTest {
         assertEquals(listOf(0 to 0, 100 to 0, 200 to 0), sideways(spots, 300).map { it[0] to it[1] })
         assertEquals(emptyList<Pair<Int, Int>>(), sideways(emptyList(), 300).map { it[0] to it[1] })
     }
+
+    @Test fun a_column_starts_under_the_status_bar_and_never_past_the_right_edge() {
+        // A clock whose box starts above the screen, as on his phone.
+        val spots = listOf(
+            intArrayOf(0, -140, 1080, 500),
+            intArrayOf(50, 400, 950, 600),
+            intArrayOf(40, 1060, 1000, 560),
+            intArrayOf(40, 1620, 1000, 300),
+        )
+        val at = sideways(spots, 1080, bar = 110, w = 2376).map { it[0] to it[1] }
+        assertEquals(listOf(0 to -140, 50 to 400, 1080 to 110, 1080 to 670), at)
+        // No room for a third column: the last widget stays in the second.
+        val tall = spots.toMutableList().also { it[2] = intArrayOf(40, 1060, 1000, 1200) }
+        val cut = sideways(tall, 1080, bar = 110, w = 2376).map { it[0] to it[1] }
+        assertEquals(listOf(1080 to 110, 1080 to 670), cut.drop(2))
+    }
 }

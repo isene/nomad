@@ -148,16 +148,19 @@ fun signTable(lines: Sequence<String>): Map<String, List<Step>> {
 
 // ---- the home page on its side ----
 
-/** Where the widgets go when the page turns on its side, and is `h` tall.
- *  Each spot is (x, y, w, h) as placed upright. The widgets that end below
- *  the page move as one group, keeping their spacing, to a column right of
- *  the others, starting as high as the highest widget. That repeats while
- *  some still end below. A widget taller than the page heads its column.
- *  Returns the new (x, y) of each, in the order given. */
-fun sideways(spots: List<IntArray>, h: Int): List<IntArray> {
+/** Where the widgets go when the page turns on its side: `w` wide, `h`
+ *  tall, with the status bar down to `bar`. Each spot is (x, y, w, h) as
+ *  placed upright. The widgets that end below the page move as one group,
+ *  keeping their spacing, to a column right of the others, starting as high
+ *  as the highest widget but never under the status bar. That repeats while
+ *  some still end below and the next column fits the width. A widget taller
+ *  than the page heads its column. Returns the new (x, y) of each, in order. */
+fun sideways(spots: List<IntArray>, h: Int, bar: Int = 0, w: Int = Int.MAX_VALUE): List<IntArray> {
     val out = spots.map { intArrayOf(it[0], it[1]) }
     if (spots.isEmpty()) return out
-    val top = spots.minOf { it[1] }
+    // A widget whose box starts above the screen would take the column up
+    // with it, and the first widget there was lost under the status bar.
+    val top = maxOf(spots.minOf { it[1] }, bar)
     val gap = spots.minOf { it[0] }.coerceAtLeast(0)
     val bottom = { i: Int -> out[i][1] + spots[i][3] }
     var rest = spots.indices.toList()
@@ -172,6 +175,9 @@ fun sideways(spots: List<IntArray>, h: Int): List<IntArray> {
         val right = (rest - below.toSet()).maxOf { out[it][0] + spots[it][2] }
         val dx = right + gap - below.minOf { out[it][0] }
         val dy = top - below.minOf { out[it][1] }
+        // A column off the right edge loses its widgets: they stay in the
+        // last column that fits, cut at the bottom.
+        if (below.any { out[it][0] + dx + spots[it][2] > w }) break
         for (i in below) {
             out[i][0] += dx
             out[i][1] += dy

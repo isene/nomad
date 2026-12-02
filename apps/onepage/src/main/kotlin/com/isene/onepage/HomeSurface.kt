@@ -112,11 +112,15 @@ class HomeSurface(context: Context) : FrameLayout(context) {
      *  behind the nav bar and become untappable. Updated by the insets
      *  listener (event-driven, fires only on inset changes). */
     private var bottomInset = 0
+    /** The status bar's height: a column of widgets on the side starts below it. */
+    private var topInset = 0
 
     init {
         updateHomeBtnLabel()
         setOnApplyWindowInsetsListener { _, insets ->
-            bottomInset = insets.getInsets(android.view.WindowInsets.Type.systemBars()).bottom
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            bottomInset = bars.bottom
+            topInset = bars.top
             if (chrome.parent === this) positionChrome()
             insets
         }
@@ -428,18 +432,19 @@ class HomeSurface(context: Context) : FrameLayout(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         // A move from inside a layout pass waits for the next one.
-        post { turn(width > height, height - bottomInset) }
+        post { turn(width > height, height - bottomInset, topInset, width) }
     }
 
-    /** The page is on its `side` or upright, and `h` tall. Work only when
-     *  that changed: nothing runs while it stays as it is. */
-    internal fun turn(side: Boolean, h: Int) {
+    /** The page is on its `side` or upright, `w` wide and `h` tall, with the
+     *  status bar down to `bar`. Work only when the side changed: nothing
+     *  runs while it stays as it is. */
+    internal fun turn(side: Boolean, h: Int, bar: Int = 0, w: Int = Int.MAX_VALUE) {
         if (side == (upright != null)) return
         exitEdit()
         if (side) {
             val spots = entries.map { uprightSpot(it) }
             upright = entries.zip(spots).toMap()
-            sideways(spots, h).forEachIndexed { i, s -> place(entries[i], s[0], s[1]) }
+            sideways(spots, h, bar, w).forEachIndexed { i, s -> place(entries[i], s[0], s[1]) }
         } else {
             upright?.forEach { (e, s) -> place(e, s[0], s[1]) }
             upright = null
