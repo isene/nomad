@@ -145,3 +145,38 @@ fun signTable(lines: Sequence<String>): Map<String, List<Step>> {
     }
     return table
 }
+
+// ---- the home page on its side ----
+
+/** Where the widgets go when the page turns on its side, and is `h` tall.
+ *  Each spot is (x, y, w, h) as placed upright. The widgets that end below
+ *  the page move as one group, keeping their spacing, to a column right of
+ *  the others, starting as high as the highest widget. That repeats while
+ *  some still end below. A widget taller than the page heads its column.
+ *  Returns the new (x, y) of each, in the order given. */
+fun sideways(spots: List<IntArray>, h: Int): List<IntArray> {
+    val out = spots.map { intArrayOf(it[0], it[1]) }
+    if (spots.isEmpty()) return out
+    val top = spots.minOf { it[1] }
+    val gap = spots.minOf { it[0] }.coerceAtLeast(0)
+    val bottom = { i: Int -> out[i][1] + spots[i][3] }
+    var rest = spots.indices.toList()
+    while (true) {
+        var below = rest.filter { bottom(it) > h }
+        if (below.isEmpty()) break
+        if (below.size == rest.size) {
+            // None fits: the highest stays, and the rest move on.
+            below = below - below.minBy { out[it][1] }
+            if (below.isEmpty()) break
+        }
+        val right = (rest - below.toSet()).maxOf { out[it][0] + spots[it][2] }
+        val dx = right + gap - below.minOf { out[it][0] }
+        val dy = top - below.minOf { out[it][1] }
+        for (i in below) {
+            out[i][0] += dx
+            out[i][1] += dy
+        }
+        rest = below
+    }
+    return out
+}

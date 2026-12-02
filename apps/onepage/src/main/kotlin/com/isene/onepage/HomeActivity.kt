@@ -78,15 +78,8 @@ class HomeActivity : Activity() {
     private fun snapshot(): Layout = Layout(
         version = 1u,
         widgets = surface.entries.map { e ->
-            val lp = e.view.layoutParams as android.widget.FrameLayout.LayoutParams
-            WidgetPos(
-                appWidgetId = e.appWidgetId,
-                provider = e.provider,
-                x = lp.leftMargin,
-                y = lp.topMargin,
-                w = lp.width,
-                h = lp.height,
-            )
+            val s = surface.uprightSpot(e)
+            WidgetPos(appWidgetId = e.appWidgetId, provider = e.provider, x = s[0], y = s[1], w = s[2], h = s[3])
         },
     )
 

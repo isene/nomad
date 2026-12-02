@@ -515,6 +515,11 @@ when building the core. Same rule as the rest of Fe₂O₃.
   2026-11-28 for a car app's widget; it names no app, so any widget works.
 - adb cannot pinch: SELinux refuses `sendevent` on the touch panel. Only a
   one-finger drag can be done from the laptop.
+- On its side (0.16.0) the page puts the widgets that end below it in a
+  column at the right, keeping their gaps (`sideways` in `Rules.kt`). Each
+  widget's upright spot is kept and comes back when the phone stands up;
+  the layout file only ever holds upright spots. Widgets are arranged
+  upright only. `HomeOnAndroidTest` turns the page on Android's view code.
 
 ### tock (in gluon, package com.isene.tock)
 

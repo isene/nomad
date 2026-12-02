@@ -229,6 +229,10 @@ class HomeSurface(context: Context) : FrameLayout(context) {
 
     fun enterEdit() {
         if (editMode) return
+        if (upright != null) {
+            android.widget.Toast.makeText(context, "Turn the phone upright to arrange widgets", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         editMode = true
         // Dim the wallpaper: background draws behind the widget children.
         setBackgroundColor(0x66000000)
@@ -406,6 +410,47 @@ class HomeSurface(context: Context) : FrameLayout(context) {
             }
         }
         return null
+    }
+
+    // ---- the page on its side ----
+
+    /** Each widget's spot as placed upright, kept while the page is on its
+     *  side and the widgets stand in columns (`sideways`). Null upright. */
+    private var upright: Map<Entry, IntArray>? = null
+
+    /** The spot of `e` as placed upright, which is what the layout file keeps. */
+    fun uprightSpot(e: Entry): IntArray {
+        upright?.get(e)?.let { return it }
+        val lp = e.view.layoutParams as LayoutParams
+        return intArrayOf(lp.leftMargin, lp.topMargin, lp.width, lp.height)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // A move from inside a layout pass waits for the next one.
+        post { turn(width > height, height - bottomInset) }
+    }
+
+    /** The page is on its `side` or upright, and `h` tall. Work only when
+     *  that changed: nothing runs while it stays as it is. */
+    internal fun turn(side: Boolean, h: Int) {
+        if (side == (upright != null)) return
+        exitEdit()
+        if (side) {
+            val spots = entries.map { uprightSpot(it) }
+            upright = entries.zip(spots).toMap()
+            sideways(spots, h).forEachIndexed { i, s -> place(entries[i], s[0], s[1]) }
+        } else {
+            upright?.forEach { (e, s) -> place(e, s[0], s[1]) }
+            upright = null
+        }
+    }
+
+    private fun place(e: Entry, x: Int, y: Int) {
+        val lp = e.view.layoutParams as LayoutParams
+        lp.leftMargin = x
+        lp.topMargin = y
+        e.view.layoutParams = lp
     }
 
     // ---- widget add / restore / remove / resize ----

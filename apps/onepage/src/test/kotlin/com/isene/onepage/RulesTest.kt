@@ -149,4 +149,31 @@ class RulesTest {
         drag.down(0f, 0f)
         assertFalse(drag.end())
     }
+
+    /** The page as in his portrait: a clock row, the agenda, then tasks and
+     *  messages below what a page on its side shows. */
+    @Test fun widgets_below_a_page_on_its_side_move_to_a_column_at_the_right() {
+        val spots = listOf(
+            intArrayOf(50, 110, 950, 300), // clock
+            intArrayOf(50, 410, 950, 610), // agenda, ends at 1020
+            intArrayOf(40, 1090, 1000, 200), // tasks
+            intArrayOf(40, 1620, 1000, 150), // messages
+        )
+        val side = sideways(spots, 1080)
+        assertEquals(listOf(50 to 110, 50 to 410, 1040 to 110, 1040 to 640), side.map { it[0] to it[1] })
+        // Upright, all fit and none moves.
+        assertEquals(spots.map { it[0] to it[1] }, sideways(spots, 2376).map { it[0] to it[1] })
+    }
+
+    @Test fun a_second_column_that_ends_below_makes_a_third() {
+        val spots = listOf(
+            intArrayOf(0, 0, 100, 500),
+            intArrayOf(0, 500, 100, 500),
+            intArrayOf(0, 1000, 100, 500),
+        )
+        assertEquals(listOf(0 to 0, 100 to 0, 200 to 0), sideways(spots, 600).map { it[0] to it[1] })
+        // Taller than the page: each still heads a column, and the loop ends.
+        assertEquals(listOf(0 to 0, 100 to 0, 200 to 0), sideways(spots, 300).map { it[0] to it[1] })
+        assertEquals(emptyList<Pair<Int, Int>>(), sideways(emptyList(), 300).map { it[0] to it[1] })
+    }
 }
