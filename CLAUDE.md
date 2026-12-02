@@ -516,7 +516,8 @@ when building the core. Same rule as the rest of Fe₂O₃.
 - adb cannot pinch: SELinux refuses `sendevent` on the touch panel. Only a
   one-finger drag can be done from the laptop.
 - On its side (0.16.0) the page puts the widgets that end below it in a
-  column at the right, keeping their gaps (`sideways` in `Rules.kt`). Each
+  column at the right, keeping their gaps, never under the status bar or past
+  the right edge (`sideways` in `Rules.kt`). Each
   widget's upright spot is kept and comes back when the phone stands up;
   the layout file only ever holds upright spots. Widgets are arranged
   upright only. `HomeOnAndroidTest` turns the page on Android's view code.
