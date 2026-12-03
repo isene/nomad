@@ -257,17 +257,25 @@ private fun Screen() {
     }
 }
 
-/** A message to one session, opened by a long press on its row. */
+/** A session that runs no Claude on the laptop. */
+fun off(state: String) = state == "off" || state == "older"
+
+/** A message to one session, opened by a long press on its row. One to a
+ *  session that is off opens it on the laptop first. */
 @Composable
 private fun Message(tag: String, close: () -> Unit) {
     val ctx = LocalContext.current
     var text by remember(tag) { mutableStateOf("") }
+    val opens = Board.sessions.value.firstOrNull { it.tag == tag }?.let { off(it.state) } == true
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Message to $tag") },
+        title = { Text(if (opens) "Open $tag" else "Message to $tag") },
         text = {
             Column {
-                Text("fleet on the laptop wakes the session with it once the session waits at its prompt.")
+                Text(
+                    if (opens) "The session is off. fleet on the laptop opens it in deck and hands it this message."
+                    else "fleet on the laptop wakes the session with it once the session waits at its prompt.",
+                )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
@@ -280,7 +288,7 @@ private fun Message(tag: String, close: () -> Unit) {
             TextButton(enabled = text.isNotBlank(), onClick = {
                 close()
                 Board.send(ctx, tag, text.trim())
-            }) { Text("Send") }
+            }) { Text(if (opens) "Open and send" else "Send") }
         },
         dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
     )
@@ -383,7 +391,7 @@ private val orange = Color(0xFFFF8700)
 private fun reach(s: Session): Color? {
     if (Board.fault.value) return null
     return when (Board.link.value?.up) {
-        true -> if (s.state == "off" || s.state == "older") stateColor("off") else green
+        true -> if (off(s.state)) stateColor("off") else green
         false -> red
         null -> null
     }

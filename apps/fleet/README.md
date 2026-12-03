@@ -58,6 +58,8 @@ phone twin of [fleet](https://github.com/isene/fleet).
   it, newest first, each with its time. Last goes back.
 - Hold a session to write it a message. fleet on the laptop wakes the
   session with it once the session waits at its prompt.
+- Hold a session that is off to open it: fleet on the laptop opens it in
+  deck and hands it your message (fleet 0.3.119 or later).
 - What you sent shows at once under the answer it follows, in blue after
   "›", the way deck shows a prompt. It stays until the session's answer
   comes.
