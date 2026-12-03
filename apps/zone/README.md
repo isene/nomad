@@ -18,3 +18,9 @@ here and now. More to read: [isene.org/mental-training](https://isene.org/mental
 - The screen stays on only while a drill runs, and dims during a timed
   one. Nothing runs between drills.
 - No account, no tracking, no network. The log stays on the phone.
+
+## Privacy
+
+zone collects no data. It has no network access, so nothing leaves the phone.
+The log of your drills stays in the app's own storage, and removing the app
+removes it. Questions: g@isene.com.

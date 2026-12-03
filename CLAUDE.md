@@ -95,6 +95,7 @@ These come from the original mobile-architecture artifact. Do not drift.
   this laptop). Gradle needs it named in `JAVA_HOME`; the apps still
   compile for Java 17.
 - **Android SDK** at `~/.android-sdk/` (hidden). Platform 35, build-tools 35.0.0.
+  Platform 36 too: zone targets Android 16, as Google Play asks of a new app.
 - **Android NDK** 27.2.12479018 under `~/.android-sdk/ndk/`.
 - **Rust** stable, 2021 edition. Targets: `aarch64-linux-android`,
   `armv7-linux-androideabi`, `x86_64-linux-android`, `i686-linux-android`.
