@@ -75,6 +75,8 @@ class MainActivity : ComponentActivity() {
             val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
             MaterialTheme(colorScheme = scheme) { Screen() }
         }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
         // Android lets the open app start the watch, so a watch it stopped
         // is started again here.
         Watch.sync(this)

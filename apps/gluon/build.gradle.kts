@@ -150,8 +150,8 @@ android {
         applicationId = "com.isene.gluon"
         minSdk = 33
         targetSdk = 35
-        versionCode = 42
-        versionName = "0.26.0"
+        versionCode = 43
+        versionName = "0.27.0"
         ndk { abiFilters += androidAbis.keys }
     }
 
@@ -211,6 +211,8 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
+    // Offers a newer version at start.
+    implementation(project(":update"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

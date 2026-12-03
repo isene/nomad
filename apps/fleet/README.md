@@ -78,4 +78,5 @@ phone twin of [fleet](https://github.com/isene/fleet).
   a switch off and on. The buzzes have their own category and still ring.
 - On a network fault it waits 30 seconds, then twice as long each time, up to
   10 minutes, or until the phone has a network again.
+- At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
 - No Rust core.

@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             AstroTheme { AstroApp(vm) }
         }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
     }
 
     private fun maybeRequestLocation() {

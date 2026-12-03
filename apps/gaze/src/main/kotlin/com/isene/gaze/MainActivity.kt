@@ -219,6 +219,8 @@ class MainActivity : ComponentActivity() {
             addView(ComposeView(this@MainActivity).apply { setContent { GazeApp(this@MainActivity) } })
             addView(fullscreen)
         })
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
 
         dropPrivateLeftovers()
         restoreSession()

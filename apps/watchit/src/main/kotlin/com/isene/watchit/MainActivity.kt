@@ -18,6 +18,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             WatchitTheme { WatchitApp(vm) }
         }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
     }
 
     /** Syncthing drops a new ratings file in without telling anyone, so

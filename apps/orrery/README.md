@@ -26,6 +26,7 @@ It belongs to the [Fe₂O₃ suite](https://isene.org/fe2o3/).
 - Ahead: the next two months of moon phases, eclipses, meteor showers, seasons, and planets close together.
 
 The astronomy is computed on the phone by [orbit](https://github.com/isene/orbit), with no network.
-The app fetches only the weather forecast from MET Norway, once an hour while it is open.
+The app fetches the weather forecast from MET Norway, once an hour while it is open.
+At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
 It shows Oslo until it may use the phone's location.
 The hands move once a second, and everything stops while the app is not on screen.

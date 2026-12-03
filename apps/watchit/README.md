@@ -28,6 +28,7 @@ Decide what to watch from the couch.
 - TMDB **search-to-add** for titles not in the charts
 - **My own 1-10 rating** per title, tapped in on the detail screen and shown in
   gold beside TMDB's score in every list
+- At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
 
 ## Sync with the desktop
 

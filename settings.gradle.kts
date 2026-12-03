@@ -22,6 +22,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "nomad"
 
+// Shared by the apps that offer their own update.
+include(":update")
 include(":apps:gluon")
 include(":apps:hyperlist")
 include(":apps:relay")

@@ -74,6 +74,8 @@ class MainActivity : ComponentActivity() {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent { Gluon(tab, { tab = it }, mail, tock, tasks) }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
         // A screen that is only turned has taken its tap already.
         if (savedInstanceState == null) take(intent)
     }

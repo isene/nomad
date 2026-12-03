@@ -17,5 +17,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             VoxTheme { VoxScreen(vm) }
         }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
     }
 }

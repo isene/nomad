@@ -102,6 +102,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val library = Library(assets)
         setContent { MaterialTheme(colorScheme = Colors) { App(library, filesDir) } }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
     }
 }
 

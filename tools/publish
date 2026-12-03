@@ -13,6 +13,10 @@
 # so run this for every new version of an app, or the page hands out an
 # old one. Needs gh (logged in), the Android SDK and each app's
 # key.properties.
+#
+# Each upload also renews versions.json in the same release: every
+# published app, its version and its APK link. An app with the update
+# module reads it once at start and offers a newer version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -79,4 +83,15 @@ for app in "${apps[@]}"; do
   gh release upload "$TAG" "$tmp/$app.apk#$app $version" --clobber -R "$REPO"
   rm "$tmp/$app.apk"
   echo "$app $version: published"
+  published=1
 done
+
+# Made from the labels, so the list names every app in the release.
+if [ "${published:-0}" = 1 ]; then
+  gh release view "$TAG" -R "$REPO" --json assets --jq '
+    [.assets[] | select(.name | endswith(".apk"))
+      | {key: (.name | rtrimstr(".apk")), value: {version: (.label | split(" ")[1]), url}}]
+    | from_entries' > "$tmp/versions.json"
+  gh release upload "$TAG" "$tmp/versions.json" --clobber -R "$REPO"
+  echo "versions.json: published"
+fi

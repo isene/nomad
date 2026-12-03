@@ -143,8 +143,8 @@ android {
         applicationId = "com.isene.orrery"
         minSdk = 33
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
         ndk { abiFilters += androidAbis.keys }
     }
 
@@ -196,6 +196,8 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
+    // Offers a newer version at start.
+    implementation(project(":update"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

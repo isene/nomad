@@ -53,6 +53,12 @@ build of each is one tap away on the
 [landing page](https://isene.org/nomad/#get); `tools/publish <app>` puts
 it there.
 
+The apps that already use the network offer their own update: astro, fleet,
+gaze, gluon, orrery, science, vox and watchit. At start each reads one small
+list, `versions.json`, that `tools/publish` keeps in the same release. When
+it names a newer version, the app shows "Update to x.y". A tap downloads it
+and hands it to Android's installer.
+
 ## Architecture
 
 ```
@@ -66,6 +72,8 @@ nomad/
 │   ├── src/pointer.rs           file manager: list, search, copy, move, trash, undo, archives
 │   └── src/xrpn/                RPN stack engine, formatter, FOCAL interpreter
 ├── apps/<name>/                 Kotlin/Compose shells (one Gradle module each)
+├── update/                      "Update to x.y": the one helper the apps share
+├── tools/publish                build an APK and put it on the landing page
 ├── tools/logo                   launcher icon from an app's logo.svg
 ├── Cargo.toml                   workspace root
 ├── settings.gradle.kts          Gradle multi-project root

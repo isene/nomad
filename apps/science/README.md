@@ -47,6 +47,7 @@ The science apps of the [Fe₂O₃ suite](https://isene.org/fe2o3/) in one app o
 Two fingers zoom the table, the chart and the two diagrams, and one finger moves them.
 
 The data is in the app, so every tab works with no network.
-The app reaches the network only when Article is tapped.
+The app reaches the network when Article is tapped.
+At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
 
 The same data as the laptop's [elements](https://github.com/isene/elements), [isotopes](https://github.com/isene/isotopes), [particles](https://github.com/isene/particles), [stars](https://github.com/isene/stars), [exoplanets](https://github.com/isene/exoplanets) and [universe](https://github.com/isene/universe).

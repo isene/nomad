@@ -841,6 +841,18 @@ tools/publish --list     # what is published, and which version
 ```
 
 - Publish a version after Geir has run it on his phone, never before.
+- Each upload also renews `versions.json` in the same release, made from
+  the assets' labels: every app, its version and its APK link. An app
+  with the `:update` module (`update/`) reads it once a process start and
+  offers "Update to x.y". A tap streams the APK into Android's
+  PackageInstaller; no file is left behind. Geir asked on 2026-12-03.
+- An app takes the module with `implementation(project(":update"))` and
+  one `com.isene.update.Update.check(this)` in onCreate. The module brings
+  the INTERNET and REQUEST_INSTALL_PACKAGES permissions with it.
+- Only the apps that already had the network take it. The others promise
+  no network (vault, pointer, scribe, onepage and more), so adding it is
+  Geir's call. outside is never published, so it has no entry.
+- Its tests run on the laptop: `./gradlew :update:testDebugUnitTest`.
 - The script refuses an APK that names a folder of this machine. The
   build files keep such names out of the Rust library
   (`--remap-path-prefix`); keep that when adding an app.

@@ -126,8 +126,8 @@ android {
         applicationId = "com.isene.vox"
         minSdk = 33
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.2.3"
+        versionCode = 7
+        versionName = "0.3.0"
         ndk { abiFilters += androidAbis.keys }
     }
 
@@ -179,6 +179,8 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
+    // Offers a newer version at start.
+    implementation(project(":update"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

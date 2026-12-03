@@ -34,6 +34,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             OrreryScreen(place, if (allowed) null else ({ ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }))
         }
+        // Once a start: offers a newer version when the list has one.
+        com.isene.update.Update.check(this)
     }
 
     override fun onStart() {

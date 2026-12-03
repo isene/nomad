@@ -42,6 +42,8 @@ crate; all parsing, optics, and condition logic live in the Rust core
 (`core/src/astro/`). Network GETs stay in Kotlin (OkHttp) so the `.so` stays
 free of TLS deps.
 
+At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
+
 ## Build
 
 ```bash

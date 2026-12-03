@@ -28,6 +28,7 @@ OpenAI Whisper, then you pick where it lands.
   appends a timestamped entry to a notes file
 - **No background work** — the mic and the network only run while you're
   capturing; nothing polls, nothing wakes
+- At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
 
 The `todo.hl` append reuses the Rust core's hyperlist parser/serializer
 (`core/src/hyperlist.rs`), so a voice capture is byte-identical to a typed

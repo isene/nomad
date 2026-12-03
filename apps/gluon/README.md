@@ -41,6 +41,8 @@ still there when you come back. Back on a tab's first screen goes Home.
 Three home-screen widgets: Messages (the unread in the first three
 views), the agenda and the tasks. A tap on one opens gluon on its tab.
 
+At start it asks once if a newer version is out, and offers "Update to x.y" when one is.
+
 ## Moving from kastrup, tock and tasks
 
 gluon replaced the three apps on 2026-10-29. It is a new app, so it
