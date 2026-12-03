@@ -1,5 +1,6 @@
 package com.isene.zone
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -11,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
@@ -64,9 +66,10 @@ class ZoneOnAndroidTest {
         assertTrue(shows("How did it go?"))
         assertFalse("the screen may sleep once the drill ends", awake())
         assertEquals(LayoutParams.BRIGHTNESS_OVERRIDE_NONE, act.window.attributes.screenBrightness)
+        type("Calm,\nthen restless")
         snap("rate")
         click("Good")
-        assertEquals("${LocalDate.now()}\tX0\t1\tgood\n", act.coach.logFile.readText())
+        assertEquals("${LocalDate.now()}\tX0\t1\tgood\tCalm, then restless\n", act.coach.logFile.readText())
         assertTrue("back on the drill after a rating", shows("Start"))
 
         // X1 stopped early: the minutes done go in the log.
@@ -109,10 +112,19 @@ class ZoneOnAndroidTest {
         // The log, newest first, in the drills' colours.
         back()
         click("Log")
-        assertTrue(shows("X5") && shows("step 5") && shows("3 min"))
+        assertTrue(shows("X5") && shows("step 5") && shows("3 min") && shows("Calm, then restless"))
         snap("log")
         assertEquals(4, act.coach.log().size)
         assertEquals(listOf("X5", "X3", "X1", "X0"), act.coach.log().map { it.drill })
+
+        // Share log hands the log as text to an app the person picks.
+        click("Share log")
+        val chooser = shadowOf(act).nextStartedActivity
+        assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+        val send = chooser.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals(Intent.ACTION_SEND, send.action)
+        val text = send.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertTrue(text, text.startsWith("zone log") && "X0 Be here  1 min  Good: Calm, then restless" in text)
 
         // A timed drill ends when the app leaves the screen: no timer runs unseen.
         back()
@@ -155,6 +167,12 @@ class ZoneOnAndroidTest {
     private fun click(label: String) {
         val n = nodes().first { n -> label in texts(n) && SemanticsActions.OnClick in n.config }
         n.config[SemanticsActions.OnClick].action!!.invoke()
+        settle()
+    }
+
+    private fun type(text: String) {
+        val n = nodes().first { SemanticsActions.SetText in it.config }
+        n.config[SemanticsActions.SetText].action!!.invoke(AnnotatedString(text))
         settle()
     }
 

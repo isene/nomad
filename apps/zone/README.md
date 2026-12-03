@@ -12,15 +12,20 @@ here and now. More to read: [isene.org/mental-training](https://isene.org/mental
 - X3 Acknowledge and X4 Deliver show lines from Alice in Wonderland, one
   at a time.
 - X5 Intention walks through its five steps, with the four commands.
-- After a drill, one tap says how it went: Hard, OK or Good. The log keeps
-  the day, the drill, the minutes or step, and the rating.
+- After a drill, one tap says how it went: Hard, OK or Good, with a note if
+  you like. The log keeps the day, the drill, the minutes or step, the rating
+  and the note.
+- Share log, under Log, sends the log as text to your coach, through the app
+  you pick: mail, a chat or anything else on the phone.
 - Light and dark mode follow the phone.
 - The screen stays on only while a drill runs, and dims during a timed
   one. Nothing runs between drills.
-- No account, no tracking, no network. The log stays on the phone.
+- No account, no tracking, no network. The log leaves the phone only when you
+  share it.
 
 ## Privacy
 
-zone collects no data. It has no network access, so nothing leaves the phone.
+zone collects no data. It has no network access, so it sends nothing itself.
 The log of your drills stays in the app's own storage, and removing the app
-removes it. Questions: g@isene.com.
+removes it. Share log hands the log to an app you pick, such as mail, and only
+when you tap it. Questions: g@isene.com.

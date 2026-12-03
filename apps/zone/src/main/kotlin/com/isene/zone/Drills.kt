@@ -178,20 +178,33 @@ val ALICE = listOf(
     "Why, there's hardly enough of me left to make one respectable person!",
 )
 
-/** One line of the log: the day, the drill, minutes or step (or none), the rating. */
-data class Entry(val date: LocalDate, val drill: String, val amount: Int?, val rating: Rating) {
-    fun line() = listOf(date, drill, amount ?: "", rating.name.lowercase()).joinToString("\t")
+/** One line of the log: the day, the drill, minutes or step (or none), the rating, a note. */
+data class Entry(val date: LocalDate, val drill: String, val amount: Int?, val rating: Rating, val note: String = "") {
+    // A line with no note keeps the old four fields.
+    fun line() = listOf(date, drill, amount ?: "", rating.name.lowercase(), oneLine(note))
+        .joinToString("\t").trimEnd('\t')
 }
+
+/** A note on one line: tabs and line breaks become spaces, so the log stays one line a drill. */
+fun oneLine(s: String) = s.replace(Regex("\\s+"), " ").trim()
 
 /** The log file, newest first. A line that cannot be read is left out. */
 fun readLog(text: String): List<Entry> = text.lineSequence().mapNotNull { line ->
     val f = line.split('\t')
-    if (f.size != 4) return@mapNotNull null
+    if (f.size !in 4..5) return@mapNotNull null
     val date = runCatching { LocalDate.parse(f[0]) }.getOrNull() ?: return@mapNotNull null
     val rating = Rating.entries.firstOrNull { it.name.equals(f[3], ignoreCase = true) } ?: return@mapNotNull null
     if (drill(f[1]) == null) return@mapNotNull null
-    Entry(date, f[1], f[2].toIntOrNull(), rating)
+    Entry(date, f[1], f[2].toIntOrNull(), rating, f.getOrElse(4) { "" })
 }.toList().asReversed()
+
+/** The log as plain lines for a coach to read, newest first. */
+fun shareText(log: List<Entry>): String = "zone log\n\n" + log.joinToString("\n") { e ->
+    val d = drill(e.drill)
+    val line = listOf(e.date.toString(), "${e.drill} ${d?.name ?: ""}".trim(), amountText(d, e.amount), e.rating.word)
+        .filter { it.isNotEmpty() }.joinToString("  ")
+    if (e.note.isEmpty()) line else "$line: ${e.note}"
+}
 
 /** "10 min", "step 3" or nothing, by what the drill counts. */
 fun amountText(d: Drill?, n: Int?): String = when {

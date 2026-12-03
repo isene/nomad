@@ -40,6 +40,24 @@ class DrillsTest {
         assertEquals(listOf(none), readLog(none.line()))
     }
 
+    @Test fun a_note_stays_on_one_line_and_old_lines_still_read() {
+        val e = Entry(LocalDate.of(2026, 12, 3), "X0", 10, Rating.OK, "Calm,\n\tthen  restless ")
+        assertEquals("2026-12-03\tX0\t10\tok\tCalm, then restless", e.line())
+        assertEquals("Calm, then restless", readLog(e.line()).single().note)
+        assertEquals("", readLog("2026-12-03\tX0\t10\tok").single().note)
+    }
+
+    @Test fun the_shared_log_reads_as_plain_lines() {
+        val log = listOf(
+            Entry(LocalDate.of(2026, 12, 4), "X5", 2, Rating.HARD, "Lost the intention at step 2"),
+            Entry(LocalDate.of(2026, 12, 3), "X3", null, Rating.GOOD),
+        )
+        assertEquals(
+            "zone log\n\n2026-12-04  X5 Intention  step 2  Hard: Lost the intention at step 2\n2026-12-03  X3 Acknowledge  Good",
+            shareText(log),
+        )
+    }
+
     @Test fun the_log_is_newest_first_and_skips_bad_lines() {
         val text = listOf(
             "2026-12-01\tX0\t5\tok",

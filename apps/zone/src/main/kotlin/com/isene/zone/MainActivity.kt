@@ -1,6 +1,7 @@
 package com.isene.zone
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -35,6 +36,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +53,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -149,13 +157,21 @@ class Coach(private val act: ComponentActivity) {
         if (run.d.pick != Pick.STEP || at < run.d.steps.size - 1) at++
     }
 
-    fun rate(r: Rating) {
+    fun rate(r: Rating, note: String = "") {
         val rate = screen as? Screen.Rate ?: return
-        logFile.appendText(Entry(LocalDate.now(), rate.d.id, rate.amount, r).line() + "\n")
+        logFile.appendText(Entry(LocalDate.now(), rate.d.id, rate.amount, r, note).line() + "\n")
         screen = Screen.Open(rate.d)
     }
 
     fun log(): List<Entry> = if (logFile.exists()) readLog(logFile.readText()) else emptyList()
+
+    /** Hands the log as text to an app the person picks, such as mail or a chat. zone sends nothing itself. */
+    fun share() {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, "zone log")
+            .putExtra(Intent.EXTRA_TEXT, shareText(log()))
+        act.startActivity(Intent.createChooser(send, "Share log"))
+    }
 
     fun back() {
         when (val s = screen) {
@@ -347,15 +363,37 @@ private fun Steps(c: Coach, d: Drill) {
 @Composable
 private fun Rate(c: Coach, rate: Screen.Rate) {
     val ink = LocalInk.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val color = ink.of(rate.d)
+    val keys = LocalSoftwareKeyboardController.current
+    var note by remember(rate) { mutableStateOf("") }
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("How did it go?", color = ink.fg, fontSize = TITLE, fontWeight = FontWeight.Bold)
         val amount = amountText(rate.d, rate.amount)
         Text(
             listOf("${rate.d.id} ${rate.d.name}", amount).filter { it.isNotEmpty() }.joinToString("  ·  "),
-            color = ink.of(rate.d), fontSize = BIG, fontWeight = FontWeight.Bold,
+            color = color, fontSize = BIG, fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(8.dp))
-        Rating.entries.forEach { r -> Bar(r.word, ink.of(r)) { c.rate(r) } }
+        BasicTextField(
+            note, { note = it },
+            textStyle = TextStyle(color = ink.fg, fontSize = BODY),
+            cursorBrush = SolidColor(color),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { keys?.hide() }),
+            modifier = Modifier.fillMaxWidth().border(2.dp, color).padding(12.dp),
+            decorationBox = { field ->
+                Box {
+                    if (note.isEmpty()) Text("A note, if you like", color = ink.fg.copy(alpha = 0.5f), fontSize = BODY)
+                    field()
+                }
+            },
+        )
+        Rating.entries.forEach { r ->
+            Bar(r.word, ink.of(r)) {
+                keys?.hide()
+                c.rate(r, note)
+            }
+        }
     }
 }
 
@@ -376,8 +414,10 @@ private fun LogScreen(c: Coach) {
                     Text(amountText(d, e.amount), color = ink.fg, fontSize = BODY, modifier = Modifier.weight(1f))
                     Text(e.rating.word, color = ink.of(e.rating), fontSize = BODY, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
                 }
+                if (e.note.isNotEmpty()) Text(e.note, color = ink.fg, fontSize = BODY, modifier = Modifier.padding(start = 110.dp))
             }
         }
+        if (list.isNotEmpty()) Bar("Share log", ink.brand) { c.share() }
     }
 }
 
