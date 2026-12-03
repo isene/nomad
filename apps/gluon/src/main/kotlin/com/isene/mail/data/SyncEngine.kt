@@ -212,6 +212,7 @@ object SyncEngine {
                     from = it.from.substringBefore('<').trim().trim('"')
                         .ifEmpty { it.from.trim().trim('<', '>') },
                     subject = it.subject,
+                    id = it.messageId,
                 )
             },
         )

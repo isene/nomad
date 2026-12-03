@@ -6,7 +6,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** One line on the home screen. */
-data class WidgetRow(val from: String, val subject: String)
+/** One line of the widget; `id` is the message's, so a tap opens it. */
+data class WidgetRow(val from: String, val subject: String, val id: String = "")
 
 data class WidgetState(val unread: Int, val rows: List<WidgetRow>)
 
@@ -27,7 +28,7 @@ object WidgetStore {
     fun save(ctx: Context, unread: Int, rows: List<WidgetRow>): Boolean {
         val arr = JSONArray()
         rows.take(MAX_ROWS).forEach {
-            arr.put(JSONObject().put("from", it.from).put("subject", it.subject))
+            arr.put(JSONObject().put("from", it.from).put("subject", it.subject).put("id", it.id))
         }
         val text = JSONObject().put("unread", unread).put("rows", arr).toString()
         val f = file(ctx)
@@ -50,7 +51,7 @@ object WidgetStore {
                 o.optInt("unread"),
                 (0 until arr.length()).mapNotNull { i ->
                     arr.optJSONObject(i)?.let {
-                        WidgetRow(it.optString("from"), it.optString("subject"))
+                        WidgetRow(it.optString("from"), it.optString("subject"), it.optString("id"))
                     }
                 },
             )

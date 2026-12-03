@@ -68,7 +68,8 @@ internal val TITLE = stringPreferencesKey("title")
  * Unread mail on the home screen: a count and who it is from.
  *
  * Reads only the small summary the app writes when the count moves, so a
- * launcher redraw costs one short read. Tapping anywhere opens the app.
+ * launcher redraw costs one short read. A tap on a line opens that
+ * message; anywhere else opens the app.
  *
  * The summary comes through Glance's own state, read inside the
  * composition. Anything read in `provideGlance` is read once per session
@@ -147,7 +148,10 @@ private fun WidgetContent(
                             modifier = GlanceModifier
                                 .fillMaxWidth()
                                 .padding(vertical = 2.dp)
-                                .clickable(openApp),
+                                .clickable(
+                                    if (row.id.isEmpty()) openApp
+                                    else actionStartActivity(com.isene.mail.work.MailNotices.open(LocalContext.current, row.id)),
+                                ),
                         ) {
                             Text(
                                 text = row.from,

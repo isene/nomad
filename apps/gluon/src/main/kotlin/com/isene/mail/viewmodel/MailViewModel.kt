@@ -695,6 +695,7 @@ class MailViewModel(app: Application) : AndroidViewModel(app) {
                 from = it.from.substringBefore('<').trim().trim('"')
                     .ifEmpty { it.from.trim().trim('<', '>') },
                 subject = it.subject,
+                id = it.messageId,
             )
         }
         if (!WidgetStore.save(ctx, unread.size, rows)) return

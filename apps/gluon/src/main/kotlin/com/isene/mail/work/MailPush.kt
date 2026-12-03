@@ -239,6 +239,9 @@ object MailNotices {
     private const val SUMMARY_ID = 41
     const val EXTRA_MAIL = "com.isene.gluon.MAIL_ID"
 
+    /** Opens gluon on one message: from a notice, or a line of the widget. */
+    fun open(ctx: Context, id: String): Intent = openTab(ctx, Tab.Mail).putExtra(EXTRA_MAIL, id)
+
     /** True while gluon is on the screen. */
     @Volatile var inFront = false
 
@@ -256,7 +259,7 @@ object MailNotices {
             val who = m.from.substringBefore('<').trim().trim('"').ifEmpty { m.from.trim().trim('<', '>') }
             val tap = PendingIntent.getActivity(
                 ctx, m.messageId.hashCode(),
-                openTab(ctx, Tab.Mail).putExtra(EXTRA_MAIL, m.messageId),
+                open(ctx, m.messageId),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             nm.notify(
