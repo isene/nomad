@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="zone">
+  <!-- zone has no twin in the Fe2O3 suite. Its icon is drawn by the rules the twins' icons follow. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1a2e"/>
+      <stop offset="1" stop-color="#0a0a14"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f74c00"/>
+      <stop offset="1" stop-color="#b7410e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#bg)" stroke="url(#rust)" stroke-width="7"/>
+  <!-- A target, one ring for each drill in its colour, X0 outside and X5 in the middle -->
+  <circle cx="128" cy="128" r="90" fill="none" stroke="#60a5fa" stroke-width="10"/>
+  <circle cx="128" cy="128" r="74" fill="none" stroke="#2dd4bf" stroke-width="10"/>
+  <circle cx="128" cy="128" r="58" fill="none" stroke="#a78bfa" stroke-width="10"/>
+  <circle cx="128" cy="128" r="42" fill="none" stroke="#facc15" stroke-width="10"/>
+  <circle cx="128" cy="128" r="26" fill="none" stroke="#a3e635" stroke-width="10"/>
+  <circle cx="128" cy="128" r="11" fill="#f472b6"/>
+</svg>

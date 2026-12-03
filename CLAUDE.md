@@ -46,9 +46,9 @@ These come from the original mobile-architecture artifact. Do not drift.
   in the Fe₂O₃ suite carries a simple drawing of the twin's logo, so the
   two are known as one thing; the suite's own logo is too busy at the size
   of an icon. An app with no twin (fresh, hyperlist, onepage, outside, ref,
-  relay, tasks, vox) gets a drawing of what it does. Draw
+  relay, tasks, vox, zone) gets a drawing of what it does. Draw
   `apps/<app>/logo.svg` by the rules at the top of `tools/logo`, then run
-  `tools/logo <app>`. All twenty apps have one.
+  `tools/logo <app>`. Every app has one.
 
 ## Per-app responsibilities
 
@@ -792,6 +792,29 @@ when building the core. Same rule as the rest of Fe₂O₃.
   `@GraphicsMode(NATIVE)`, qualifiers like `w411dp-h891dp-night-xxhdpi`,
   `buildActivity(...).setup()`, then `window.decorView.drawToBitmap()`
   to a PNG.
+
+### zone (com.isene.zone)
+
+- Geir's mental training drills X0 to X5, for athletes and esports players.
+  Sources: the `coaching` skill, coaching.tex and the 1PB Mental training.
+  Approved on 2026-12-03. Signed with the tasks key.
+  Kotlin only, like prism: `Drills.kt` has the drills, the Alice lines and
+  the log format, and touches no Android class.
+- Use his drills as he gives them; never add one. The words are for a
+  14-year-old: `DrillsTest` fails on a sentence of 22 words or more, or on
+  an em-dash.
+- No network, so no `:update` module. One permission: VIBRATE.
+- Nothing runs between drills. A timed drill (X0 to X2) posts two delayed
+  calls on the main Handler: the start after `READY_MS`, then the end. The
+  screen shows when the drill ends, never a ticking clock. The screen stays
+  on, dimmed to 0.1, only while a drill is on screen; `Coach.quiet` undoes
+  both. `onStop` ends a running drill.
+- The log is `files/log.tsv`, a line per rated drill: date, drill, minutes
+  or step, rating. It is kept out of cloud backup.
+- Tests: `./gradlew :apps:zone:testReleaseUnitTest`. `ZoneOnAndroidTest`
+  walks every screen with the timer on Robolectric's clock and writes
+  `apps/zone/build/*.png`; `DarkOnAndroidTest` draws dark mode. Not seen on
+  a phone by Claude.
 
 ## Anti-patterns (don't drift into these)
 

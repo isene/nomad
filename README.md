@@ -47,6 +47,7 @@ and prompt the changes that fit *your* phone.
 | <img src="apps/science/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="40"> | [**science**](apps/science/) | Six subjects as tabs: the periodic table, 3,386 isotopes, the Standard Model, 461 stars on the HR diagram, 6,309 exoplanets, and 37 steps from the quantum foam to the universe | [elements](https://github.com/isene/elements), [isotopes](https://github.com/isene/isotopes), [particles](https://github.com/isene/particles), [stars](https://github.com/isene/stars), [exoplanets](https://github.com/isene/exoplanets), [universe](https://github.com/isene/universe) |
 | <img src="apps/fleet/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="40"> | [**fleet**](apps/fleet/) | A buzz when a Claude Code session on the laptop finishes: work given an ETA, or every finished turn | [fleet](https://github.com/isene/fleet) |
 | <img src="apps/vault/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="40"> | [**vault**](apps/vault/) | Passwords from the laptop's encrypted file: type to find one, a tap copies its password for 30 seconds, tags as tabs, change or add entries; no network permission | [vault](https://github.com/isene/vault) |
+| <img src="apps/zone/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="40"> | [**zone**](apps/zone/) | Six mental training drills for athletes and gamers, X0 to X5, each in its own colour. A soft bell ends the timed ones; a log keeps how each went. No network | — |
 
 Each ships as its own signed APK with its own launcher icon. The newest
 build of each is one tap away on the
