@@ -49,6 +49,16 @@ class ZoneOnAndroidTest {
         assertFalse("the screen may sleep at home", awake())
         snap("home")
 
+        // ⋮ opens a menu with About: the version, what zone is, and two links.
+        click("⋮")
+        click("About")
+        assertTrue(shows("zone ${BuildConfig.VERSION_NAME}") && shows("Public domain."))
+        snap("about")
+        click("All nomad apps: isene.org/nomad")
+        assertEquals("https://isene.org/nomad/", shadowOf(act).nextStartedActivity.dataString)
+        back()
+        assertTrue("back home", shows("X0   Be here"))
+
         // X0 for one minute: on, a bell after 10 s, a bell at the end, off.
         click("X0   Be here")
         assertTrue(shows("Goal: 30 minutes, still and alert, with no discomfort."))

@@ -17,6 +17,8 @@ here and now. More to read: [isene.org/mental-training](https://isene.org/mental
   and the note.
 - Share log, under Log, sends the log as text to your coach, through the app
   you pick: mail, a chat or anything else on the phone.
+- ⋮ at the top right opens About: the version, and links to the drills and
+  the other nomad apps.
 - Light and dark mode follow the phone.
 - The screen stays on only while a drill runs, and dims during a timed
   one. Nothing runs between drills.

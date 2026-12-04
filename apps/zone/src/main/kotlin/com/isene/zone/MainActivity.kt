@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +88,7 @@ private val LocalInk = staticCompositionLocalOf { LIGHT }
 sealed interface Screen {
     data object Home : Screen
     data object Log : Screen
+    data object About : Screen
     data class Open(val d: Drill) : Screen
     data class Run(val d: Drill, val pick: Int) : Screen
     data class Rate(val d: Drill, val amount: Int?) : Screen
@@ -252,6 +254,7 @@ fun App(c: Coach) {
         when (val s = c.screen) {
             Screen.Home -> Home(c)
             Screen.Log -> LogScreen(c)
+            Screen.About -> About()
             is Screen.Open -> Open(c, s.d)
             is Screen.Run -> when (s.d.pick) {
                 Pick.MINUTES -> Timed(c, s)
@@ -266,14 +269,43 @@ fun App(c: Coach) {
 @Composable
 private fun Home(c: Coach) {
     val ink = LocalInk.current
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("zone", color = ink.brand, fontSize = TITLE, fontWeight = FontWeight.Bold)
+            Body("Mental training for athletes and gamers.")
+            Body("Do the drills in order. Master one before the next.")
+            Spacer(Modifier.height(4.dp))
+            DRILLS.forEach { d -> Bar("${d.id}   ${d.name}", ink.of(d)) { c.screen = Screen.Open(d) } }
+            Spacer(Modifier.height(4.dp))
+            Link("Log", ink.brand) { c.screen = Screen.Log }
+        }
+        // The menu is drawn on the screen itself, flat and square, not in a window of its own.
+        Column(Modifier.align(Alignment.TopEnd), horizontalAlignment = Alignment.End) {
+            Text(
+                "⋮", color = ink.brand, fontSize = TITLE, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { menu = !menu }.padding(horizontal = 12.dp),
+            )
+            if (menu) Text(
+                "About", color = ink.brand, fontSize = BIG, fontWeight = FontWeight.Bold,
+                modifier = Modifier.background(ink.bg).border(2.dp, ink.brand)
+                    .clickable { menu = false; c.screen = Screen.About }.padding(horizontal = 20.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun About() {
+    val ink = LocalInk.current
+    val uri = LocalUriHandler.current
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("zone", color = ink.brand, fontSize = TITLE, fontWeight = FontWeight.Bold)
-        Body("Mental training for athletes and gamers.")
-        Body("Do the drills in order. Master one before the next.")
-        Spacer(Modifier.height(4.dp))
-        DRILLS.forEach { d -> Bar("${d.id}   ${d.name}", ink.of(d)) { c.screen = Screen.Open(d) } }
-        Spacer(Modifier.height(4.dp))
-        Link("Log", ink.brand) { c.screen = Screen.Log }
+        Text("zone ${BuildConfig.VERSION_NAME}", color = ink.brand, fontSize = TITLE, fontWeight = FontWeight.Bold)
+        Body("Mental training for athletes and gamers: Geir Isene's six drills, X0 to X5, from his book \"Coaching and mental training\".")
+        Body("No account, no tracking, no network. The log stays on the phone until you send it with Share log, under Log.")
+        Body("Public domain.")
+        Link("The drills: isene.org/mental-training", ink.brand) { uri.openUri("https://isene.org/mental-training/") }
+        Link("All nomad apps: isene.org/nomad", ink.brand) { uri.openUri("https://isene.org/nomad/") }
     }
 }
 
