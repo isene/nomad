@@ -22,19 +22,23 @@ import org.json.JSONObject
  * Offers a newer version of the app. `tools/publish` keeps the list: for
  * each app, its newest version and the link to its APK.
  *
- * One request a process start, about 2 KB, on a thread of its own. Nothing
- * runs after it, and an offline phone shows nothing.
+ * One request when the app opens, at most once an hour, about 2 KB, on a
+ * thread of its own. A process can live for days (gluon's mail service
+ * keeps it), so the hour counts, not the process. Nothing runs after it,
+ * and an offline phone shows nothing.
  */
 object Update {
     const val LIST = "https://github.com/isene/nomad/releases/download/apk/versions.json"
 
-    internal var asked = false
+    const val AGAIN = 3_600_000L
+    internal var askedAt = 0L
 
     /** Reads the list once, and shows "Update to x.y" when it holds a
      *  newer version of this app. Call it from onCreate. */
     fun check(activity: Activity, list: String = LIST) {
-        if (asked) return
-        asked = true
+        val now = System.currentTimeMillis()
+        if (askedAt != 0L && now - askedAt < AGAIN) return
+        askedAt = now
         val app = activity.packageName.substringAfterLast('.')
         @Suppress("DEPRECATION")
         val mine = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: return

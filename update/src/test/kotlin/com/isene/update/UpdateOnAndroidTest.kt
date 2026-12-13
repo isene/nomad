@@ -51,7 +51,7 @@ class UpdateOnAndroidTest {
 
     /** Starts an activity at version [mine] and runs the check on [list]. */
     private fun start(mine: String, list: String): Activity {
-        Update.asked = false
+        Update.askedAt = 0L
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         shadowOf(activity.packageManager).getInternalMutablePackageInfo(activity.packageName).versionName = mine
         Update.check(activity, list)
@@ -111,12 +111,23 @@ class UpdateOnAndroidTest {
     }
 
     @Test
-    fun a_second_start_in_the_same_process_asks_nothing() {
+    fun a_second_start_in_the_same_hour_asks_nothing() {
         val url = serve(list(app, "0.9.0"))
         val activity = start("0.8.3", url)
         settle()
         Update.check(activity, url)
         Thread.sleep(200)
         assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun a_start_an_hour_later_in_the_same_process_asks_again() {
+        val url = serve(list(app, "0.9.0"))
+        val activity = start("0.8.3", url)
+        settle()
+        Update.askedAt -= Update.AGAIN
+        Update.check(activity, url)
+        repeat(40) { if (asked.get() < 2) Thread.sleep(50) }
+        assertEquals(2, asked.get())
     }
 }
