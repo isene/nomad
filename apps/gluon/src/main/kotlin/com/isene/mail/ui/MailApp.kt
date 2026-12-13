@@ -84,6 +84,7 @@ fun MailApp(vm: MailViewModel) {
     var compose by remember { mutableStateOf<ComposeRequest?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    val activity = LocalContext.current as? android.app.Activity
     var showSearch by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
     var showBack by remember { mutableStateOf(false) }
@@ -177,6 +178,10 @@ fun MailApp(vm: MailViewModel) {
                             DropdownMenuItem(text = { Text("Settings") }, onClick = { menuOpen = false; showSettings = true })
                             DropdownMenuItem(text = { Text("Widget colours") }, onClick = { menuOpen = false; showBack = true })
                             DropdownMenuItem(text = { Text("About") }, onClick = { menuOpen = false; showAbout = true })
+                            DropdownMenuItem(
+                                text = { Text("Check for update") },
+                                onClick = { menuOpen = false; activity?.let { com.isene.update.Update.checkNow(it) } },
+                            )
                         }
                     },
                 )

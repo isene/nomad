@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlertDialog
+import org.robolectric.shadows.ShadowToast
 
 /** The check at start, against a list of versions served on this machine. */
 @RunWith(RobolectricTestRunner::class)
@@ -118,6 +119,26 @@ class UpdateOnAndroidTest {
         Update.check(activity, url)
         Thread.sleep(200)
         assertEquals(1, asked.get())
+    }
+
+    @Test
+    fun asking_from_the_menu_says_when_this_is_the_newest() {
+        val url = serve(list(app, "0.9.0"))
+        val activity = start("0.9.0", url)
+        settle()
+        Update.checkNow(activity, url)
+        repeat(40) { if (ShadowToast.getTextOfLatestToast() == null) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) } }
+        assertEquals("$app 0.9.0 is the newest.", ShadowToast.getTextOfLatestToast())
+        assertEquals(2, asked.get())
+    }
+
+    @Test
+    fun asking_from_the_menu_offline_says_so() {
+        val closed = ServerSocket(0, 1, InetAddress.getLoopbackAddress()).run { close(); localPort }
+        val activity = start("0.1.0", "http://127.0.0.1:$closed/versions.json")
+        Update.checkNow(activity, "http://127.0.0.1:$closed/versions.json")
+        repeat(40) { if (ShadowToast.getTextOfLatestToast() == null) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) } }
+        assertEquals("Could not reach the update list. Try again later.", ShadowToast.getTextOfLatestToast())
     }
 
     @Test

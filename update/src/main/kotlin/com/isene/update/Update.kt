@@ -39,13 +39,32 @@ object Update {
         val now = System.currentTimeMillis()
         if (askedAt != 0L && now - askedAt < AGAIN) return
         askedAt = now
+        ask(activity, list, tell = false)
+    }
+
+    /** Asks now, whatever the hour, from a menu: offers the update, or says
+     *  in a short note that this is the newest, or that the list was out
+     *  of reach. */
+    fun checkNow(activity: Activity, list: String = LIST) {
+        askedAt = System.currentTimeMillis()
+        ask(activity, list, tell = true)
+    }
+
+    private fun ask(activity: Activity, list: String, tell: Boolean) {
         val app = activity.packageName.substringAfterLast('.')
         @Suppress("DEPRECATION")
         val mine = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: return
         thread(isDaemon = true) {
             val found = runCatching { newer(open(list).use { it.reader().readText() }, app, mine) }
-            val (version, url) = found.getOrNull() ?: return@thread
-            activity.runOnUiThread { offer(activity, version, url) }
+            val update = found.getOrNull()
+            if (update == null && !tell) return@thread
+            activity.runOnUiThread {
+                when {
+                    update != null -> offer(activity, update.first, update.second)
+                    found.isFailure -> note(activity, "Could not reach the update list. Try again later.")
+                    else -> note(activity, "$app $mine is the newest.")
+                }
+            }
         }
     }
 
@@ -131,6 +150,8 @@ object Update {
         val flags = PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         return PendingIntent.getBroadcast(ctx, 0, intent, flags).intentSender
     }
+
+    private fun note(ctx: Context, text: String) = Toast.makeText(ctx, text, Toast.LENGTH_LONG).show()
 
     private fun failed(ctx: Context) =
         Toast.makeText(ctx, "The update failed. Try again later.", Toast.LENGTH_LONG).show()
