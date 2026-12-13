@@ -557,16 +557,23 @@ impl LaptopViews {
     }
 
     /// The keys of the views a message is in. Mail the laptop knows goes
-    /// by its list; anything else by the rules.
+    /// by its list; anything else by the rules. Mail no rule takes goes in
+    /// the first view, as the laptop files unmatched mail in its main
+    /// folder: a mail that came while the laptop slept (Claudia's, 13 Dec
+    /// 2026) was in no view, so it got no notice.
     pub fn keys_for(&self, message_id: String, source: String, from: String, subject: String) -> Vec<String> {
         if let Some(keys) = self.mail.get(&message_id) {
             return keys.clone();
         }
         let m = Facts { message_id: &message_id, source: &source, from: &from, subject: &subject };
-        self.views.iter().zip(&self.branches)
+        let keys: Vec<String> = self.views.iter().zip(&self.branches)
             .filter(|(_, bs)| bs.iter().any(|rules| rules.iter().all(|r| self.rule_holds(r, &m))))
             .map(|(v, _)| v.key.clone())
-            .collect()
+            .collect();
+        match self.views.first() {
+            Some(first) if keys.is_empty() && source == "mail" => vec![first.key.clone()],
+            _ => keys,
+        }
     }
 }
 
@@ -669,7 +676,8 @@ mod tests {
     fn what_the_laptop_has_not_seen_goes_by_the_rules() {
         let v = LaptopViews::new(VIEWS.into());
         // A folder rule cannot match on the phone; a sender rule can.
-        assert!(keys(&v, "new@x", "mail", "Carol <c@x>", "Hi").is_empty());
+        // Mail no rule takes goes in the first view, as on the laptop.
+        assert_eq!(keys(&v, "new@x", "mail", "Carol <c@x>", "Hi"), ["1"]);
         assert_eq!(keys(&v, "new@x", "mail", "alice <a@x>", "Hi"), ["5"]);
         // A relayed chat: the Phone view by source, Messenger by platform.
         assert_eq!(keys(&v, "gw_123", "messenger", "Alice", "hei"), ["4", "5", "6"]);

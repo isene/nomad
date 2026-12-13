@@ -214,7 +214,9 @@ the view keys of each mail from the last fetch window. A mail named there
 goes in those views. A mail the laptop has not seen yet (a chat, a mail
 fetched here first) goes by the view's rules: sender, subject, platform,
 and the kind of source. A rule on a maildir folder never matches here,
-since the phone has none.
+since the phone has none. A mail no rule takes goes in the first view,
+as the laptop files unmatched mail in its main folder, so it still
+gets a notice while the laptop sleeps.
 
 With no views file, the views come from Settings, one per line:
 
