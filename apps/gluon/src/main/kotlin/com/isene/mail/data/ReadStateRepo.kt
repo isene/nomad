@@ -34,6 +34,7 @@ object ReadStateRepo {
         val dir = tree(ctx, settings.syncTreeUri) ?: return emptyList()
         val all = dir.listFiles()
         takeViews(ctx, settings, all)
+        takeAwake(ctx, settings, all)
         takeDeletes(ctx, settings, all)
         val home = all.firstOrNull { it.name == "home-views.txt" }?.let { text(ctx, it) } ?: ""
         if (home != settings.homeKeysText) settings.homeKeysText = home
@@ -58,6 +59,14 @@ object ReadStateRepo {
         if (stamp == settings.laptopViewsStamp) return
         settings.laptopViewsText = text(ctx, f) ?: return
         settings.laptopViewsStamp = stamp
+    }
+
+    /** When the laptop last said it was awake: the unix time in its
+     *  `awake-<host>` file, which kastrup writes every ten minutes. */
+    private fun takeAwake(ctx: Context, settings: Settings, files: Array<DocumentFile>) {
+        val t = files.filter { it.name?.startsWith("awake-") == true }
+            .mapNotNull { text(ctx, it)?.trim()?.toLongOrNull() }.maxOrNull() ?: return
+        if (t != settings.laptopAwakeAt) settings.laptopAwakeAt = t
     }
 
     /** The laptop's deletions (`mail-delete-<host>.txt`, a Message-ID per

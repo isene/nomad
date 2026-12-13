@@ -8,6 +8,7 @@ import org.json.JSONObject
 import uniffi.fe2o3_mobile_core.LaptopViews
 import uniffi.fe2o3_mobile_core.SaveFolder
 import uniffi.fe2o3_mobile_core.Message
+import uniffi.fe2o3_mobile_core.laptopAsleepSince
 import uniffi.fe2o3_mobile_core.xtermColour
 
 private const val PREFS = "mail_prefs"
@@ -65,8 +66,9 @@ data class View(
  * refresh token.
  */
 /** The laptop's views, parsed once per file and shared by every
- *  [Settings], with the keys each message was found to have. */
-private class Laptop(val text: String, val core: LaptopViews?, val views: List<View>) {
+ *  [Settings], with the keys each message was found to have while the
+ *  laptop was awake, or asleep since [asleepSince]. */
+private class Laptop(val text: String, val core: LaptopViews?, val views: List<View>, val asleepSince: Long) {
     val keys = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
 }
 
@@ -235,6 +237,12 @@ class Settings(ctx: Context) {
         get() = p.getLong("laptop_views_stamp", 0)
         set(v) = p.edit().putLong("laptop_views_stamp", v).apply()
 
+    /** When the laptop last wrote its `awake-<host>` file, unix seconds;
+     *  0 before one has come. Read by [ReadStateRepo.loadAll]. */
+    var laptopAwakeAt: Long
+        get() = p.getLong("laptop_awake_at", 0)
+        set(v) = p.edit().putLong("laptop_awake_at", v).apply()
+
     /** The keys of the views at Home, as the laptop's `~/.gluon/views`
      *  has them ("1 2 4"); kept from `home-views.txt` in the shared folder. */
     var homeKeysText: String
@@ -259,18 +267,24 @@ class Settings(ctx: Context) {
     /** The keys of the laptop views a message is in. */
     fun laptopKeys(m: Message): List<String> = laptop().let { l ->
         l.keys.getOrPut(m.messageId) {
-            l.core?.keysFor(m.messageId, m.source, m.from, m.subject) ?: emptyList()
+            l.core?.keysFor(m.messageId, m.source, m.from, m.subject, m.date, l.asleepSince) ?: emptyList()
         }
     }
 
+    /** The parsed views, again when the file changes, and with fresh keys
+     *  when the laptop falls asleep or wakes. */
     private fun laptop(): Laptop {
         val text = laptopViewsText
-        laptopCache?.takeIf { it.text == text }?.let { return it }
+        val asleep = laptopAsleepSince(laptopAwakeAt, System.currentTimeMillis() / 1000)
+        laptopCache?.takeIf { it.text == text }?.let { c ->
+            return if (c.asleepSince == asleep) c
+            else Laptop(text, c.core, c.views, asleep).also { laptopCache = it }
+        }
         val core = text.takeIf { it.isNotBlank() }?.let { LaptopViews(it) }
         val views = core?.views().orEmpty().map {
             View(it.name, emptyList(), "", key = it.key, colour = xtermColour(it.colour)?.toInt())
         }
-        return Laptop(text, core, views).also { laptopCache = it }
+        return Laptop(text, core, views, asleep).also { laptopCache = it }
     }
 
     /** The views typed in Settings, one per line. */

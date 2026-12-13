@@ -557,11 +557,13 @@ impl LaptopViews {
     }
 
     /// The keys of the views a message is in. Mail the laptop knows goes
-    /// by its list; anything else by the rules. Mail no rule takes goes in
-    /// the first view, as the laptop files unmatched mail in its main
-    /// folder: a mail that came while the laptop slept (Claudia's, 13 Dec
-    /// 2026) was in no view, so it got no notice.
-    pub fn keys_for(&self, message_id: String, source: String, from: String, subject: String) -> Vec<String> {
+    /// by its list; anything else by the rules. A mail that came while the
+    /// laptop sleeps (after `asleep_since`, see [`laptop_asleep_since`])
+    /// and that no rule takes goes in the first view, as the laptop files
+    /// unmatched mail in its main folder. Claudia's mail of 13 Dec 2026
+    /// came with the laptop asleep, was in no view, and got no notice.
+    pub fn keys_for(&self, message_id: String, source: String, from: String, subject: String,
+                    date: i64, asleep_since: i64) -> Vec<String> {
         if let Some(keys) = self.mail.get(&message_id) {
             return keys.clone();
         }
@@ -570,11 +572,24 @@ impl LaptopViews {
             .filter(|(_, bs)| bs.iter().any(|rules| rules.iter().all(|r| self.rule_holds(r, &m))))
             .map(|(v, _)| v.key.clone())
             .collect();
+        let slept_through = asleep_since > 0 && date > asleep_since;
         match self.views.first() {
-            Some(first) if keys.is_empty() && source == "mail" => vec![first.key.clone()],
+            Some(first) if keys.is_empty() && source == "mail" && slept_through => vec![first.key.clone()],
             _ => keys,
         }
     }
+}
+
+/// The laptop writes its `awake-<host>` file every ten minutes while
+/// kastrup runs. Silent for longer than this, it is taken to be asleep.
+const ASLEEP_AFTER: i64 = 25 * 60;
+
+/// When the laptop went quiet (`awake_at`, its last awake file, in unix
+/// seconds) if it is asleep now, else 0. 0 too with no file at all, as
+/// from a kastrup too old to write one.
+#[uniffi::export]
+pub fn laptop_asleep_since(awake_at: i64, now: i64) -> i64 {
+    if awake_at > 0 && now - awake_at > ASLEEP_AFTER { awake_at } else { 0 }
 }
 
 /// A terminal's 256-colour number as 0xRRGGBB, the way xterm draws it:
@@ -661,8 +676,9 @@ mod tests {
       "save": {"2":"Work.Archive","1":"Personal"}
     }"#;
 
+    /// Keys with the laptop awake.
     fn keys(v: &LaptopViews, id: &str, source: &str, from: &str, subject: &str) -> Vec<String> {
-        v.keys_for(id.into(), source.into(), from.into(), subject.into())
+        v.keys_for(id.into(), source.into(), from.into(), subject.into(), 2_000, 0)
     }
 
     #[test]
@@ -676,14 +692,32 @@ mod tests {
     fn what_the_laptop_has_not_seen_goes_by_the_rules() {
         let v = LaptopViews::new(VIEWS.into());
         // A folder rule cannot match on the phone; a sender rule can.
-        // Mail no rule takes goes in the first view, as on the laptop.
-        assert_eq!(keys(&v, "new@x", "mail", "Carol <c@x>", "Hi"), ["1"]);
+        assert!(keys(&v, "new@x", "mail", "Carol <c@x>", "Hi").is_empty());
         assert_eq!(keys(&v, "new@x", "mail", "alice <a@x>", "Hi"), ["5"]);
         // A relayed chat: the Phone view by source, Messenger by platform.
         assert_eq!(keys(&v, "gw_123", "messenger", "Alice", "hei"), ["4", "5", "6"]);
         // The second branch needs both its rules.
         assert_eq!(keys(&v, "f1", "rss", "Blog", "a ping"), ["6"]);
         assert!(keys(&v, "f2", "rss", "Blog", "nothing").is_empty());
+    }
+
+    #[test]
+    fn mail_that_came_while_the_laptop_slept_goes_in_the_first_view() {
+        let v = LaptopViews::new(VIEWS.into());
+        let at = |id: &str, source: &str, date: i64, asleep: i64| {
+            v.keys_for(id.into(), source.into(), "Carol <c@x>".into(), "Hi".into(), date, asleep)
+        };
+        // The laptop went quiet at 1 000; a mail came at 2 000.
+        assert_eq!(at("new@x", "mail", 2_000, 1_000), ["1"]);
+        // One from before it slept is one it saw and filed elsewhere.
+        assert!(at("old@x", "mail", 900, 1_000).is_empty());
+        // A feed is no mail, and the laptop's own list still wins.
+        assert!(at("f3", "rss", 2_000, 1_000).is_empty());
+        assert_eq!(at("a@x", "mail", 2_000, 1_000), ["1", "5"]);
+        // Awake for 25 minutes after its last awake file; no file, never asleep.
+        assert_eq!(laptop_asleep_since(1_000, 1_000 + 25 * 60), 0);
+        assert_eq!(laptop_asleep_since(1_000, 1_001 + 25 * 60), 1_000);
+        assert_eq!(laptop_asleep_since(0, 99_999), 0);
     }
 
     #[test]

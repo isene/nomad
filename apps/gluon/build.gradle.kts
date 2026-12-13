@@ -150,8 +150,8 @@ android {
         applicationId = "com.isene.gluon"
         minSdk = 33
         targetSdk = 35
-        versionCode = 45
-        versionName = "0.27.2"
+        versionCode = 46
+        versionName = "0.27.3"
         ndk { abiFilters += androidAbis.keys }
     }
 
