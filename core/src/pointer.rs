@@ -294,6 +294,38 @@ pub fn pointer_list(dir: String, sort: SortBy, reverse: bool, hidden: bool) -> L
     Listing { entries, error: String::new(), packed: false }
 }
 
+/// A folder Android keeps closed to every app (Android/data, Android/obb),
+/// as the Shizuku helper lists it: one item a line, `name`, `1` for a
+/// folder or `0`, bytes and seconds since 1970, split by tabs. Built,
+/// filtered and sorted as [pointer_list] does it, and marked packed, so the
+/// screen opens a file through a copy and writes nothing into the folder.
+#[uniffi::export]
+pub fn pointer_shell_listing(dir: String, lines: String, sort: SortBy, reverse: bool, hidden: bool) -> Listing {
+    let mut entries: Vec<Entry> = lines
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            let name = f.next().filter(|n| !n.is_empty())?;
+            let is_dir = f.next()? == "1";
+            let size = if is_dir { 0 } else { f.next()?.parse().ok()? };
+            Some(Entry {
+                hidden: name.starts_with('.'),
+                kind: kind_of(name, is_dir),
+                path: text_of(&Path::new(&dir).join(name)),
+                size,
+                size_text: if is_dir { String::new() } else { size_text(size) },
+                modified: l.rsplit('\t').next()?.parse().unwrap_or(0),
+                line: 0,
+                note: String::new(),
+                name: name.to_string(),
+            })
+        })
+        .filter(|e| hidden || !e.hidden)
+        .collect();
+    sort_entries(&mut entries, sort, reverse);
+    Listing { entries, error: String::new(), packed: true }
+}
+
 /// Folders first, then files, in the asked order.
 fn sort_entries(entries: &mut [Entry], sort: SortBy, reverse: bool) {
     entries.sort_by(|a, b| {
@@ -1600,6 +1632,17 @@ mod tests {
         let time = |p: &str| fs::metadata(dir.join(p)).unwrap().modified().unwrap();
         assert_eq!(time("a.txt"), time("a (2).txt"));
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_closed_folder_listed_by_the_helper_reads_like_any_other() {
+        let lines = "b.txt\t0\t2048\t1700000000\nphotos\t1\t4096\t1700000001\n.cache\t1\t0\t0\n\tbroken";
+        let l = pointer_shell_listing("/sdcard/Android/data/x".into(), lines.into(), SortBy::Name, false, false);
+        assert!(l.packed && l.error.is_empty());
+        let names: Vec<_> = l.entries.iter().map(|e| (e.name.as_str(), e.kind, e.size, e.modified)).collect();
+        assert_eq!(names, vec![("photos", Kind::Dir, 0, 1700000001), ("b.txt", Kind::Text, 2048, 1700000000)]);
+        assert_eq!(l.entries[1].path, "/sdcard/Android/data/x/b.txt");
+        assert_eq!(l.entries[1].size_text, size_text(2048));
     }
 
     #[test]

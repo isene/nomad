@@ -20,12 +20,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.fe2o3_mobile_core.Done
 import uniffi.fe2o3_mobile_core.Entry
+import uniffi.fe2o3_mobile_core.Listing
+import uniffi.fe2o3_mobile_core.Unpacked
 import uniffi.fe2o3_mobile_core.Kind
 import uniffi.fe2o3_mobile_core.Mark
 import uniffi.fe2o3_mobile_core.SortBy
 import uniffi.fe2o3_mobile_core.Trashed
 import uniffi.fe2o3_mobile_core.Undo
 import uniffi.fe2o3_mobile_core.pointerCopy
+import uniffi.fe2o3_mobile_core.pointerShellListing
 import uniffi.fe2o3_mobile_core.pointerCrumbs
 import uniffi.fe2o3_mobile_core.pointerGrep
 import uniffi.fe2o3_mobile_core.pointerJobBytes
@@ -160,6 +163,8 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         if (s.running != null) return
+        // A closed folder is read again: Shizuku may have started meanwhile.
+        if (Closed.isClosed(s.dir)) return list(s.dir)
         viewModelScope.launch {
             // One stat: the folder is read again only when it has changed.
             val (there, stamp) = withContext(Dispatchers.IO) { nearest(s.dir, s.packed) }
@@ -210,6 +215,7 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The app left the screen: the tabs are kept for the next start. */
     fun keep() {
+        Closed.drop()
         val s = _ui.value
         if (s.tabs.isNotEmpty()) store.saveTabs(s.tabs, s.tab)
     }
@@ -228,9 +234,10 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
         listJob?.cancel()
         listJob = viewModelScope.launch {
             val s = _ui.value
-            val (listing, stamp) = withContext(Dispatchers.IO) {
+            val (read, stamp) = withContext(Dispatchers.IO) {
                 pointerList(dir, s.sort, s.reverse, s.hidden) to nearest(dir, true).second
             }
+            val listing = if (read.error.isNotEmpty() && Closed.isClosed(dir)) closed(dir, read) else read
             listed = stamp
             val vols = _ui.value.volumes
             val crumbs = pointerCrumbs(dir, vols.map { it.path }).mapIndexed { i, m ->
@@ -254,6 +261,20 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun relist() = list(_ui.value.dir)
+
+    /** Android/data and Android/obb, through Shizuku; or what is missing. */
+    private suspend fun closed(dir: String, read: Listing): Listing = when (Closed.state()) {
+        Closed.State.NO_SHIZUKU -> read.copy(error = "Android keeps this folder closed to apps. Start Shizuku, then come back.")
+        Closed.State.NOT_ALLOWED -> {
+            Closed.ask { relist() }
+            read.copy(error = "Allow pointer in Shizuku to open this folder.")
+        }
+        Closed.State.READY -> {
+            val s = _ui.value
+            Closed.list(getApplication(), dir)?.let { pointerShellListing(dir, it, s.sort, s.reverse, s.hidden) }
+                ?: read.copy(error = "Shizuku could not read this folder.")
+        }
+    }
 
     /** Walk to a folder. */
     fun go(path: String) {
@@ -466,7 +487,9 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
     fun copyHere() {
         val s = _ui.value
         remember(s.dir)
-        work("Copying ${named(s.tagged.toList())}", "Copied", s.tagged.toList(), true) { pointerCopy(it, s.dir) }
+        work("Copying ${named(s.tagged.toList())}", "Copied", s.tagged.toList(), true) {
+            if (Closed.isClosed(it)) Closed.copyOut(it, s.dir) { stop } else pointerCopy(it, s.dir)
+        }
     }
 
     fun moveHere() {
@@ -568,7 +591,7 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { it.copy(running = Running("Unpacking ${entry.name}")) }
             val out = withContext(Dispatchers.IO) {
                 pointerJobStart()
-                pointerUnpack(entry.path, cache)
+                if (Closed.isClosed(entry.path)) fetched(entry, cache) else pointerUnpack(entry.path, cache)
             }
             _ui.update { it.copy(running = null) }
             when {
@@ -576,6 +599,14 @@ class PointerViewModel(app: Application) : AndroidViewModel(app) {
                 else -> entry.copy(path = out.path).let { if (!show(it)) hand(it) }
             }
         }
+    }
+
+    /** A file in a closed folder, copied to the cache to be opened. */
+    private fun fetched(entry: Entry, cache: String): Unpacked {
+        val to = File(cache, entry.name)
+        to.deleteRecursively()
+        File(cache).mkdirs()
+        return if (Closed.fetch(entry.path, to) { stop }) Unpacked(to.path, "") else Unpacked("", "Shizuku could not read it.")
     }
 
     /** The picture viewer moved to another picture. */

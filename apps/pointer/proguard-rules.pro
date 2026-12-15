@@ -7,3 +7,7 @@
 -dontwarn java.awt.**
 -keep class uniffi.** { *; }
 -keepclassmembers class uniffi.** { *; }
+
+# The Shizuku helper is started by name in another process.
+-keep class com.isene.pointer.Shell { *; }
+-keep class com.isene.pointer.IShell** { *; }
