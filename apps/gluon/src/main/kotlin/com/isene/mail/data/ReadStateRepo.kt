@@ -38,17 +38,26 @@ object ReadStateRepo {
         takeDeletes(ctx, settings, all)
         val home = all.firstOrNull { it.name == "home-views.txt" }?.let { text(ctx, it) } ?: ""
         if (home != settings.homeKeysText) settings.homeKeysText = home
-        val files = all.mapNotNull { f ->
-            val name = f.name ?: return@mapNotNull null
-            if (!f.isFile || !name.startsWith("mail-read-") || !name.endsWith(".json")) {
-                return@mapNotNull null
-            }
+        val reads = all.filter { f ->
+            f.name?.let { it.startsWith("mail-read-") && it.endsWith(".json") } == true && f.isFile
+        }
+        // The laptop's file alone is 200 KB. Read and merged again only
+        // when one of the files changed.
+        val stamp = reads.map { Triple(it.name, it.lastModified(), it.length()) }
+        merged?.let { (at, marks) -> if (at == stamp) return marks }
+        val files = reads.mapNotNull { f ->
             runCatching {
                 ctx.contentResolver.openInputStream(f.uri)?.use { it.bufferedReader().readText() }
             }.getOrNull()
         }
-        return mergeReadMarks(files)
+        val marks = mergeReadMarks(files)
+        merged = stamp to marks
+        return marks
     }
+
+    /** The last merge, and the name, time and size of each file in it. */
+    @Volatile
+    private var merged: Pair<List<Triple<String?, Long, Long>>, List<ReadMark>>? = null
 
     /** kastrup's views (`mail-views-<host>.json`), read again only when
      *  the newest one changed, so a refresh costs one stat per file. */

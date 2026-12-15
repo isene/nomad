@@ -454,7 +454,7 @@ dependencies = [
 
 [[package]]
 name = "fe2o3-crust"
-version = "0.1.81"
+version = "0.1.83"
 dependencies = [
  "crossterm",
  "libc",
@@ -467,9 +467,10 @@ version = "0.1.1"
 
 [[package]]
 name = "fe2o3-mail"
-version = "0.3.10"
+version = "0.3.11"
 dependencies = [
  "encoding_rs",
+ "libc",
  "regex",
  "serde",
  "serde_json",

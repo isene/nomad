@@ -134,8 +134,9 @@ class MailViewModel(app: Application) : AndroidViewModel(app) {
     private val _body = MutableStateFlow<String?>(null)
     val body: StateFlow<String?> = _body.asStateFlow()
 
+    // The store is read off the screen's thread: a parse of megabytes
+    // held back the first frame, and a tap on the widget waited for it.
     init {
-        all = Store.load(app)
         refresh()
     }
 
@@ -179,18 +180,30 @@ class MailViewModel(app: Application) : AndroidViewModel(app) {
      * whole of why one did not show up.
      */
     fun refresh() {
+        // A widget tap asks twice (the tap, then the app coming to the
+        // front); the second waits for the first and runs once after it.
+        if (refreshing) { again = true; return }
+        refreshing = true
         val ctx = getApplication<Application>()
         viewModelScope.launch {
-            val (stored, marks) = withContext(Dispatchers.IO) {
-                (SyncEngine.chats(ctx) ?: Store.load(ctx)) to
-                    ReadStateRepo.loadAll(ctx, settings)
+            try {
+                val (stored, marks) = withContext(Dispatchers.IO) {
+                    (SyncEngine.chats(ctx) ?: Store.load(ctx)) to
+                        ReadStateRepo.loadAll(ctx, settings)
+                }
+                all = stored
+                laptopRead = marks.filter { it.read }.map { it.messageId }.toSet()
+                recompute()
+            } finally {
+                refreshing = false
+                if (again) { again = false; refresh() }
             }
-            all = stored
-            laptopRead = marks.filter { it.read }.map { it.messageId }.toSet()
-            recompute()
         }
         countDrafts()
     }
+
+    private var refreshing = false
+    private var again = false
 
     fun isRead(m: Message): Boolean = m.messageId in _ui.value.readIds
 
