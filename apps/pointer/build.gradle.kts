@@ -116,27 +116,6 @@ val keyProps = Properties().apply {
     if (f.exists()) load(f.inputStream())
 }
 
-// The copy out of a closed folder ends in the Rust core, so its test needs
-// the core built for this machine and JNA's laptop half (as in gluon).
-val cargoBuildHost by tasks.registering(Exec::class) {
-    group = "rust"
-    description = "Build fe2o3-mobile-core for this machine, for the unit tests."
-    workingDir = coreDir
-    environment(cargoEnv())
-    commandLine("cargo", "build", "--lib", "--features", "cli")
-    inputs.dir(coreDir.resolve("src"))
-    inputs.file(coreDir.resolve("Cargo.toml"))
-    inputs.file(rootProject.file("Cargo.toml"))
-    outputs.file(rustTargetDir.resolve("debug/" + System.mapLibraryName("fe2o3_mobile_core")))
-}
-
-tasks.withType<Test>().configureEach {
-    dependsOn(cargoBuildHost)
-    systemProperty("jna.library.path", rustTargetDir.resolve("debug").absolutePath)
-}
-
-val jnaForTest: Configuration by configurations.creating
-
 android {
     namespace = "com.isene.pointer"
     compileSdk = 35
@@ -146,8 +125,8 @@ android {
         applicationId = "com.isene.pointer"
         minSdk = 33
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.5.0"
+        versionCode = 13
+        versionName = "0.5.1"
         ndk { abiFilters += androidAbis.keys }
     }
 
@@ -178,8 +157,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    // aidl: the Shizuku helper's interface. buildConfig: its version.
-    buildFeatures { compose = true; aidl = true; buildConfig = true }
+    buildFeatures { compose = true }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
@@ -213,14 +191,7 @@ dependencies {
 
     // JNA — generated UniFFI bindings depend on com.sun.jna.*.
     implementation("net.java.dev.jna:jna:5.15.0@aar")
-    jnaForTest("net.java.dev.jna:jna:5.15.0@jar")
-    testRuntimeOnly(files(jnaForTest))
-
-    // Shizuku: Android/data and Android/obb, read through the shell user.
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     debugImplementation(libs.androidx.ui.tooling)
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
 }

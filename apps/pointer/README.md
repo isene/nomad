@@ -55,12 +55,8 @@ taken back.
 - It has **no network permission**. Nothing it reads can leave the phone
   through it.
 - No account, no ads, no tracking, nothing running in the background.
-- Android keeps `Android/data` and `Android/obb` closed to every app.
-  With [Shizuku](https://shizuku.rikka.app/) running, pointer opens them
-  anyway: a small helper under Shizuku lists them and opens their files,
-  and nothing else. You can browse, open and copy out; pointer writes
-  nothing inside them. Start Shizuku (by wireless debugging) after each
-  restart of the phone.
+- Android itself keeps `Android/data` and `Android/obb` closed to every
+  app, this one too.
 - In Android's picker, an app gets only the one file you picked, to read
   and save back. An app that picks a folder may also make files in it,
   and delete them to pointer's trash.
