@@ -74,6 +74,9 @@ private class Laptop(val text: String, val core: LaptopViews?, val views: List<V
 
 @Volatile private var laptopCache: Laptop? = null
 
+/** The last answer of [laptopAsleepSince]: awake time, second asked, answer. */
+@Volatile private var asleepMemo = longArrayOf(-1, -1, 0)
+
 class Settings(ctx: Context) {
     private val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -275,7 +278,13 @@ class Settings(ctx: Context) {
      *  when the laptop falls asleep or wakes. */
     private fun laptop(): Laptop {
         val text = laptopViewsText
-        val asleep = laptopAsleepSince(laptopAwakeAt, System.currentTimeMillis() / 1000)
+        // Asked once a second at most. Every view check of every message
+        // comes through here, and a call into the core each time made a
+        // swipe stall (0.27.3 to 0.27.6).
+        val awake = laptopAwakeAt
+        val now = System.currentTimeMillis() / 1000
+        val asleep = asleepMemo.takeIf { it[0] == awake && it[1] == now }?.get(2)
+            ?: laptopAsleepSince(awake, now).also { asleepMemo = longArrayOf(awake, now, it) }
         laptopCache?.takeIf { it.text == text }?.let { c ->
             return if (c.asleepSince == asleep) c
             else Laptop(text, c.core, c.views, asleep).also { laptopCache = it }
