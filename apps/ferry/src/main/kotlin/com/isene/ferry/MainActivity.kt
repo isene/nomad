@@ -124,7 +124,7 @@ private fun Screen(tick: Int, dark: Boolean, changed: () -> Unit) {
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: ""
-        val err = home.import(text, Home.syncthingFolders(TOP))
+        val err = home.import(text, Home.syncthingFolders(TOP), File(TOP, "Documents"))
         if (err != null) {
             Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
         } else {

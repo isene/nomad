@@ -45,9 +45,11 @@ class Home(val dir: File) {
     /**
      * Take a setup file made on the laptop: relay, token, device, key and
      * the folder names, each with a hint of its folder name on the phone.
-     * Each folder gets the Syncthing folder that matches its hint, if any.
+     * Each folder gets the Syncthing folder that matches its hint, or else
+     * a folder of its own name under [newFolders]. A folder added later on
+     * another device lands under [newFolders] too.
      */
-    fun import(text: String, candidates: List<File>): String? {
+    fun import(text: String, candidates: List<File>, newFolders: File): String? {
         val got = text.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
             .map { l -> l.substringBefore(' ') to l.substringAfter(' ', "").trim() }
         if (got.firstOrNull()?.first != "ferry-setup") return "This is no ferry setup file."
@@ -62,8 +64,8 @@ class Home(val dir: File) {
             v.substringBefore(' ') to v.substringAfter(' ', v.substringBefore(' ')).trim()
         }
         wanted.writeText(folders.joinToString("") { (n, h) -> "$n $h\n" })
-        val paths = folders.mapNotNull { (n, h) -> match(h, n, candidates)?.let { n to it.path } }
-        writeConfig(relay, token, one["device"] ?: "phone", paths)
+        val paths = folders.map { (n, h) -> n to (match(h, n, candidates) ?: File(newFolders, n)).path }
+        writeConfig(relay, token, one["device"] ?: "phone", newFolders.path, paths)
         return null
     }
 
@@ -71,12 +73,14 @@ class Home(val dir: File) {
     fun setPath(name: String, path: String) {
         val s = lines(config).associate { it }
         val paths = (folders() + (name to path)).filter { it.value.isNotEmpty() }.toList()
-        writeConfig(s["relay"] ?: "", s["token"] ?: "", s["device"] ?: "phone", paths)
+        writeConfig(s["relay"] ?: "", s["token"] ?: "", s["device"] ?: "phone", s["new_folders"] ?: "", paths)
     }
 
-    private fun writeConfig(relay: String, token: String, device: String, paths: List<Pair<String, String>>) {
+    private fun writeConfig(relay: String, token: String, device: String, newFolders: String,
+                            paths: List<Pair<String, String>>) {
         val b = StringBuilder("# ferry settings, written by the phone app\n")
         b.append("relay $relay\ntoken $token\ndevice $device\n")
+        if (newFolders.isNotEmpty()) b.append("new_folders $newFolders\n")
         for ((n, p) in paths) b.append("folder $n $p\n")
         config.writeText(b.toString())
     }

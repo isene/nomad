@@ -38,24 +38,24 @@ class HomeTest {
         val top = phone()
         val home = Home(File(tmp(), "ferry"))
         val err = home.import(setup("notes notes", "kastrup-gateway kastrup-gw", "tasks tasks", "library library"),
-            Home.syncthingFolders(top))
+            Home.syncthingFolders(top), File(top, "Documents"))
         assertNull(err)
         assertEquals(key, home.key.readText().trim())
         val f = home.folders()
         assertEquals(File(top, "notes").path, f["notes"])
         assertEquals(File(top, "kastrup-gw").path, f["kastrup-gateway"])
         assertEquals(File(top, "Sync/tasks").path, f["tasks"])
-        assertNull(f["library"])
-        // The unmatched folder is still listed, waiting for a path.
-        assertEquals("", home.shown().first { it.name == "library" }.path)
+        // A folder with no Syncthing match gets one of its own name in Documents.
+        assertEquals(File(top, "Documents/library").path, f["library"])
         assertTrue(home.config.readText().contains("relay wss://example.org/ferry\ntoken t0k\ndevice phone\n"))
+        assertTrue(home.config.readText().contains("new_folders ${File(top, "Documents").path}\n"))
     }
 
     @Test
     fun a_broken_setup_file_is_refused_and_writes_nothing() {
         val home = Home(File(tmp(), "ferry"))
-        assertNotNull(home.import("hello", emptyList()))
-        assertNotNull(home.import("ferry-setup 1\nkey 1234\nrelay x\ntoken y\n", emptyList()))
+        assertNotNull(home.import("hello", emptyList(), tmp()))
+        assertNotNull(home.import("ferry-setup 1\nkey 1234\nrelay x\ntoken y\n", emptyList(), tmp()))
         assertTrue(!home.key.exists())
     }
 
@@ -63,20 +63,22 @@ class HomeTest {
     fun set_path_changes_one_folder_and_leave_out_drops_it() {
         val top = phone()
         val home = Home(File(tmp(), "ferry"))
-        home.import(setup("notes notes", "library library"), Home.syncthingFolders(top))
+        home.import(setup("notes notes", "library library"), Home.syncthingFolders(top), File(top, "Documents"))
         home.setPath("library", "/storage/emulated/0/Books")
         assertEquals("/storage/emulated/0/Books", home.folders()["library"])
         home.setPath("notes", "")
         assertNull(home.folders()["notes"])
         assertTrue(home.config.readText().startsWith("# ferry settings"))
         assertTrue(home.config.readText().contains("token t0k\n"))
+        // Changing a path keeps where new folders go.
+        assertTrue(home.config.readText().contains("new_folders ${File(top, "Documents").path}\n"))
     }
 
     @Test
     fun a_deleted_file_comes_back_beside_a_newer_one() {
         val top = phone()
         val home = Home(File(tmp(), "ferry"))
-        home.import(setup("notes notes"), Home.syncthingFolders(top))
+        home.import(setup("notes notes"), Home.syncthingFolders(top), File(top, "Documents"))
         val day = File(home.dir, "trash/notes/2026-12-25")
         File(day, "sub").mkdirs()
         File(day, "sub/a.md").writeText("old")
