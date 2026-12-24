@@ -1,0 +1,25 @@
+[package]
+name = "ferry-jni"
+version = "0.1.0"
+edition = "2021"
+license = "Unlicense"
+publish = false
+
+# The phone's ferry: the same sync code as the laptop's, run on a thread
+# of the app's own sync process. Built with cargo-ndk by the app's Gradle file.
+[lib]
+name = "ferry_jni"
+crate-type = ["cdylib"]
+
+[dependencies]
+ferry = { path = "../../../../ferry" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Not part of nomad's Rust workspace: it needs none of the shared core.
+[workspace]

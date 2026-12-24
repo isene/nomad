@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="ferry">
+  <!-- The ferry logo of the Fe2O3 suite in few shapes: a boat on a wave, its one box of cargo in rust. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1a2e"/>
+      <stop offset="1" stop-color="#0a0a14"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f74c00"/>
+      <stop offset="1" stop-color="#b7410e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="128" r="118" fill="url(#bg)" stroke="url(#rust)" stroke-width="7"/>
+  <!-- The cabin and the cargo -->
+  <rect x="78" y="88" width="40" height="34" rx="4" fill="#7aa2c0"/>
+  <rect x="128" y="80" width="50" height="42" rx="4" fill="url(#rust)"/>
+  <!-- The hull -->
+  <path d="M50 130 h156 l-22 38 h-112 z" fill="#3d5a76"/>
+  <!-- The wave -->
+  <path d="M44 186 q21 -14 42 0 t42 0 t42 0 t42 0" fill="none" stroke="#7aa2c0" stroke-width="8" stroke-linecap="round"/>
+</svg>
