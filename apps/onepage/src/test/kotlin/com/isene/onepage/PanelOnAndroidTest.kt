@@ -2,6 +2,8 @@ package com.isene.onepage
 
 import android.app.Activity
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
@@ -18,6 +20,7 @@ import android.widget.GridLayout
 import android.widget.ListView
 import android.widget.TextView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -116,7 +119,7 @@ class PanelOnAndroidTest {
     // first screen.
     @Test fun every_row_of_an_app_list_gets_its_icon() {
         val context = ContextThemeWrapper(app, android.R.style.Theme_DeviceDefault)
-        val dialog = appDialog(context, "Other apps", apps(40), 108) {}
+        val dialog = appDialog(context, "Other apps", apps(40), 108, {})
         dialog.show()
         val list = all(dialog.window!!.decorView, ListView::class.java)[0]
         // What a dialog does with its list: it asks how tall the list wants
@@ -183,5 +186,49 @@ class PanelOnAndroidTest {
         assertEquals(3, inside.childCount)
         assertEquals("the folder closed", View.VISIBLE, (inside.parent as View).visibility)
         assertEquals("the panel closed", 0, closed)
+    }
+
+    /** Put an app on the phone, as the user would. */
+    private fun install(pkg: String) = shadowOf(app.packageManager).installPackage(
+        PackageInfo().apply {
+            packageName = pkg
+            applicationInfo = ApplicationInfo().apply { packageName = pkg }
+        },
+    )
+
+    @Test fun an_uninstalled_app_leaves_the_panel_and_its_folders() {
+        val (a, b) = apps(2).map { it.second }
+        install("com.example.app2")
+        uninstalling = "com.example.app1"
+        panelOn(false, Slot.One(a), Slot.Folder("Tools", "", listOf(a, b), false))
+
+        val slots = PanelStore.get(app).slots
+        assertEquals(Slot.Empty, slots[0])
+        assertEquals(listOf<Target>(b), (slots[1] as Slot.Folder).items)
+        assertNull(uninstalling)
+    }
+
+    @Test fun an_uninstall_said_no_to_keeps_the_icons() {
+        val (a, b) = apps(2).map { it.second }
+        install("com.example.app1")
+        uninstalling = "com.example.app1"
+        val before = listOf(Slot.One(a), Slot.Folder("Tools", "", listOf(a, b), false))
+        panelOn(false, *before.toTypedArray())
+
+        assertEquals(before, PanelStore.get(app).slots)
+        assertNull(uninstalling)
+    }
+
+    @Test fun holding_an_app_in_the_other_apps_list_asks_what_to_do() {
+        val context = ContextThemeWrapper(app, android.R.style.Theme_DeviceDefault)
+        val listed = apps(3)
+        var held: Target? = null
+        val dialog = appDialog(context, "Other apps", listed, 108, {}) { app, _ -> held = app }
+        dialog.show()
+        val list = all(dialog.window!!.decorView, ListView::class.java)[0]
+        assertTrue(list.onItemLongClickListener!!.onItemLongClick(list, list, 1, 1))
+        assertEquals(listed[1].second, held)
+        dialog.dismiss()
+        looper.idle()
     }
 }

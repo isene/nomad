@@ -7,6 +7,7 @@ import android.app.Dialog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -72,6 +73,10 @@ import uniffi.fe2o3_mobile_core.panelSwap
  * The view fills its window, so a tap beside the cards is a tap on it, and
  * that steps back: out of a folder, out of editing, then out of the panel.
  */
+/** The app whose uninstall Android was asked for. The next panel to open
+ *  takes its icons away if the app is gone by then. */
+internal var uninstalling: String? = null
+
 class PanelView(context: Context, startEditing: Boolean, private val close: () -> Unit) : FrameLayout(context) {
 
     /** One line of a menu. */
@@ -295,6 +300,10 @@ class PanelView(context: Context, startEditing: Boolean, private val close: () -
     // ---- drawing ----
 
     private fun render() {
+        uninstalling?.let { pkg ->
+            uninstalling = null
+            if (!installed(pkg)) dropApp(pkg)
+        }
         val panel = now()
         val used = panelRows(panel, cols.toUInt()).toInt()
         val gap = Prefs.panelGap(context)
@@ -347,6 +356,7 @@ class PanelView(context: Context, startEditing: Boolean, private val close: () -
                             Choice("Out to the panel") { outOfFolder(at, n) },
                             quietChoice(target),
                             Choice("Remove") { dropFromFolder(at, n) },
+                            uninstallChoice(target),
                         ).toTypedArray(),
                     )
                 }
@@ -589,6 +599,7 @@ class PanelView(context: Context, startEditing: Boolean, private val close: () -
                     Choice("Move") { move(i) },
                     quietChoice((slot as? Slot.One)?.target),
                     Choice("Remove") { remove(i) },
+                    uninstallChoice((slot as? Slot.One)?.target),
                 ).toTypedArray(),
             )
             slot is Slot.One -> start(slot.target)
@@ -614,7 +625,9 @@ class PanelView(context: Context, startEditing: Boolean, private val close: () -
         val left = panelRest(now(), all.map { it.second.component }).toSet()
         val apps = all.filter { it.second.component in left }
         if (apps.isEmpty()) say("Every app is in the panel already.")
-        else show(appDialog(context, name, apps, iconPx) { start(it) })
+        else show(appDialog(context, name, apps, iconPx, { start(it) }) { app, row ->
+            uninstallChoice(app)?.let { menu(row, it) }
+        })
     }
 
     private fun move(i: Int) {
@@ -743,6 +756,63 @@ class PanelView(context: Context, startEditing: Boolean, private val close: () -
                     "\n\nadb install -r -g onepage.apk",
             )
         }
+    }
+
+    /** For an app the user put on the phone: Android's own uninstall
+     *  dialog, which asks first. The icons go when the panel next opens. */
+    private fun uninstallChoice(target: Target?): Choice? {
+        val pkg = (target as? Target.App)?.let { ComponentName.unflattenFromString(it.component)?.packageName }
+            ?: return null
+        if (pkg == context.packageName) return null
+        val info = try {
+            context.packageManager.getApplicationInfo(pkg, 0)
+        } catch (_: Exception) {
+            return null
+        }
+        if (info.flags and ApplicationInfo.FLAG_SYSTEM != 0) return null
+        return Choice("Uninstall") {
+            try {
+                context.startActivity(
+                    Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                uninstalling = pkg
+                close()
+            } catch (_: Exception) {
+                say("Android did not open its uninstall dialog.")
+            }
+        }
+    }
+
+    private fun installed(pkg: String): Boolean = try {
+        context.packageManager.getApplicationInfo(pkg, 0)
+        true
+    } catch (_: Exception) {
+        false
+    }
+
+    /** Take every icon of an app that is gone off the panel and out of
+     *  its folders. */
+    private fun dropApp(pkg: String) {
+        fun mine(t: Target) = t is Target.App && ComponentName.unflattenFromString(t.component)?.packageName == pkg
+        var panel = now()
+        val gone = ArrayList<Target>()
+        panel.slots.forEachIndexed { i, slot ->
+            when (slot) {
+                is Slot.One -> if (mine(slot.target)) {
+                    gone += slot.target
+                    panel = panelPut(panel, i.toUInt(), Slot.Empty)
+                }
+                is Slot.Folder -> if (slot.items.any(::mine)) {
+                    gone += slot.items.filter(::mine)
+                    panel = panelPut(panel, i.toUInt(), Slot.Folder(slot.name, slot.icon, slot.items.filterNot(::mine), slot.rest))
+                }
+                else -> {}
+            }
+        }
+        if (gone.isEmpty()) return
+        save(panel)
+        letGo(gone)
     }
 
     /** The phone's own contact list is an app of its own, so the panel

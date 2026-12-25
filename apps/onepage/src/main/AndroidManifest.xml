@@ -20,6 +20,8 @@
          with no CALL_PHONE a tap opens the dialler with the number in it,
          with no READ_CONTACTS the icon is a letter and not the picture. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- To hand an app to Android's own uninstall dialog. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 

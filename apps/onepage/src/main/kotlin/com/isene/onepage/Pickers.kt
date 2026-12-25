@@ -160,6 +160,7 @@ fun appsDialog(
 /** A list of apps to start one from: a tap on a row hands its app to `then`. */
 fun appDialog(
     context: Context, title: String, apps: List<Pair<String, Target.App>>, iconPx: Int, then: (Target) -> Unit,
+    hold: ((Target.App, View) -> Unit)? = null,
 ): AlertDialog {
     val builder = AlertDialog.Builder(context)
     val ctx = builder.context
@@ -169,6 +170,10 @@ fun appDialog(
         adapter = rows
     }
     list.setOnItemClickListener { _, _, n, _ -> then(apps[n].second) }
+    if (hold != null) list.setOnItemLongClickListener { _, row, n, _ ->
+        hold(apps[n].second, row)
+        true
+    }
     val dialog = builder.setTitle(title).setView(list).create()
     dialog.setOnDismissListener { rows.close() }
     return dialog
