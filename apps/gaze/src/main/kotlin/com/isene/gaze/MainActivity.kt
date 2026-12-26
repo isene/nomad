@@ -520,7 +520,7 @@ class MainActivity : ComponentActivity() {
 
     /** The phone's own browser name, and the same browser as a desktop
      *  computer names it. */
-    private val phoneAgent by lazy { WebSettings.getDefaultUserAgent(this) }
+    private val phoneAgent by lazy { asChrome(WebSettings.getDefaultUserAgent(this)) }
     private val desktopAgent by lazy {
         val chrome = Regex("Chrome/[0-9.]+").find(phoneAgent)?.value ?: "Chrome/141.0.0.0"
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) $chrome Safari/537.36"

@@ -266,3 +266,11 @@ class Bridge(private val a: MainActivity, private val tab: Tab) {
         a.runOnUiThread { a.fromPage(tab, json) }
     }
 }
+
+/**
+ * WebView's own browser name with its two marks taken out: "; wv" and
+ * "Version/4.0". Some sites refuse a browser that carries them; the
+ * Norwegian tax site says the browser is outdated and stops the login.
+ */
+internal fun asChrome(agent: String): String =
+    agent.replace("; wv)", ")").replace("Version/4.0 ", "")

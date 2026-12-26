@@ -129,8 +129,8 @@ android {
         applicationId = "com.isene.gaze"
         minSdk = 33
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.9.0"
+        versionCode = 22
+        versionName = "0.9.1"
         ndk { abiFilters += androidAbis.keys }
     }
 
@@ -193,6 +193,7 @@ dependencies {
     implementation(libs.androidx.material3)
     // Private tabs: WebView keeps a second set of cookies and site data apart.
     implementation(libs.androidx.webkit)
+    testImplementation("junit:junit:4.13.2")
 
     // JNA — generated UniFFI bindings depend on com.sun.jna.*.
     implementation("net.java.dev.jna:jna:5.15.0@aar")
