@@ -152,7 +152,7 @@ when building the core. Same rule as the rest of Fe₂O₃.
   alias `tasks`, valid until 2053. Drop a `key.properties` next to
   `apps/gluon/build.gradle.kts` (gitignored).
 - Backwards-compatible data: 2-level hyperlist in `~/.tasks/todo.hl`,
-  synced via Syncthing (laptop) ↔ Syncthing-Fork (phone, F-Droid).
+  synced by ferry (laptop ↔ the nomad ferry app on the phone).
   Phone reads through SAF.
 - The hyperlist parser, serializer, and transforms live in the Rust
   core (`core/src/hyperlist.rs`). Kotlin handles SAF I/O, Compose UI,
