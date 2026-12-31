@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>nomad: Fe2O3 on the phone</title>
-  <meta name="description" content="nomad is the mobile half of the Fe2O3 suite. One Android repo: a shared Rust core (UniFFI) under thin Kotlin/Compose shells. Twenty-one apps, synced over ferry.">
+  <meta name="description" content="nomad is the mobile half of the Fe2O3 suite. One Android repo: a shared Rust core (UniFFI) under thin Kotlin/Compose shells. Twenty-three apps, synced over ferry.">
   <link rel="icon" href="img/nomad.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <meta property="og:title" content="nomad: Fe2O3 on the phone">
-  <meta property="og:description" content="The mobile half of Fe2O3: one Rust core, twenty-one Kotlin/Compose apps, synced over ferry. No Google account, no cloud.">
+  <meta property="og:description" content="The mobile half of Fe2O3: one Rust core, twenty-three Kotlin/Compose apps, synced over ferry. No Google account, no cloud.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="img/nomad.svg">
 </head>
@@ -20,7 +20,7 @@
       <h1>nomad</h1>
       <p class="tagline">
         The mobile half of the <a href="https://github.com/isene/fe2o3" style="color:var(--accent-glow)">Fe<sub>2</sub>O<sub>3</sub></a>
-        suite. One Rust core, twenty-one Kotlin&nbsp;/&nbsp;Compose apps,
+        suite. One Rust core, twenty-three Kotlin&nbsp;/&nbsp;Compose apps,
         synced over ferry, with no Google account and no cloud middleman.
       </p>
       <div class="cta">
@@ -56,6 +56,7 @@
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/amardice.apk"><b>amardice</b><span>RPG dice roller</span></a>
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/astro.apk"><b>astro</b><span>Astronomy companion</span></a>
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/books.apk"><b>books</b><span>Library reader</span></a>
+        <a class="get" href="https://github.com/isene/nomad/releases/download/apk/ferry.apk"><b>ferry</b><span>Folder sync</span></a>
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/fleet.apk"><b>fleet</b><span>Claude Code sessions</span></a>
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/fresh.apk"><b>fresh</b><span>Recent apps</span></a>
         <a class="get" href="https://github.com/isene/nomad/releases/download/apk/gaze.apk"><b>gaze</b><span>Web browser</span></a>
@@ -132,7 +133,7 @@
     <div class="container">
       <h2>The apps</h2>
       <p class="section-intro">
-        Twenty-two phone apps, most of them pairing with a tool from the
+        Twenty-three phone apps, most of them pairing with a tool from the
         Fe<sub>2</sub>O<sub>3</sub> family.
       </p>
       <p class="section-intro">Every nomad app on one page, next to the rest of my software: <a href="https://isene.org/software/?tag=nomad">isene.org/software</a>.</p>
@@ -432,6 +433,22 @@
             fingers zoom. All the data is in the app.
           </p>
           <div class="card-meta"><span class="repo">apps/science</span><a class="get" href="https://github.com/isene/nomad/releases/download/apk/science.apk">Download APK</a></div>
+        </div>
+
+        <div class="card" id="ferry">
+          <div class="card-head"><div>
+            <h3 class="card-title"><a class="card-link" href="https://github.com/isene/nomad/tree/master/apps/ferry">ferry</a></h3>
+            <div class="card-kind">Folder sync</div>
+            <div class="card-pairs">Pairs with <a href="https://github.com/isene/ferry">ferry</a> · through a relay you run</div>
+          </div></div>
+          <p class="card-desc">
+            Your folders from the laptop, synced through one relay server
+            you run. Each file is sealed on the phone before it leaves, so
+            the relay never sees a name or a word. A folder added on the
+            laptop shows up here by itself. A file deleted on another device
+            waits in the trash, and a tap brings it back.
+          </p>
+          <div class="card-meta"><span class="repo">apps/ferry</span><a class="get" href="https://github.com/isene/nomad/releases/download/apk/ferry.apk">Download APK</a></div>
         </div>
 
         <div class="card" id="fleet">
