@@ -27,6 +27,7 @@ fun cargoEnv(): Map<String, String> {
     out["RUSTFLAGS"] = listOfNotNull(
         current["RUSTFLAGS"],
         "--remap-path-prefix=${System.getProperty("user.home")}/=",
+        "--remap-path-prefix=${rootProject.projectDir.parent}/=",
     ).joinToString(" ")
     ndkHome?.let {
         out["ANDROID_NDK_HOME"] = it
@@ -44,6 +45,8 @@ val cargoBuild by tasks.registering(Exec::class) {
     inputs.dir(nativeDir.resolve("src"))
     inputs.file(nativeDir.resolve("Cargo.toml"))
     inputs.dir(rootProject.file("../ferry/src"))
+    // A change of flags (the path rules above) builds the library again.
+    inputs.property("rustflags", cargoEnv()["RUSTFLAGS"] ?: "")
     outputs.file(nativeOut)
 }
 
