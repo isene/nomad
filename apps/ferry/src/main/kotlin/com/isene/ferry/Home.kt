@@ -13,7 +13,7 @@ data class Trashed(val folder: String, val day: String, val rel: String, val fil
  * (key, config, state/, trash/, log), in the app's private folder. The
  * Rust sync loop reads and writes them; this class is all the screen needs.
  */
-class Home(val dir: File) {
+class Home(val dir: File, private val list: File? = null) {
     val config = File(dir, "config")
     val key = File(dir, "key")
     val log = File(dir, "log")
@@ -83,6 +83,21 @@ class Home(val dir: File) {
         if (newFolders.isNotEmpty()) b.append("new_folders $newFolders\n")
         for ((n, p) in paths) b.append("folder $n $p\n")
         config.writeText(b.toString())
+        publish()
+    }
+
+    /**
+     * Write the folder paths, one per line, to [list] in shared storage, so
+     * other apps (the phone pointer) can show them. Only when they changed.
+     */
+    fun publish() {
+        val f = list ?: return
+        val text = folders().values.sorted().joinToString("") { "$it\n" }
+        runCatching {
+            if (f.exists() && f.readText() == text) return
+            f.parentFile?.mkdirs()
+            f.writeText(text)
+        }
     }
 
     /** Files other devices deleted, newest day first. */

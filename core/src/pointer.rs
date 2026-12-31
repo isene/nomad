@@ -862,11 +862,18 @@ pub fn pointer_text(path: String, max: u32) -> String {
     String::from_utf8_lossy(&buf).into_owned()
 }
 
-/// Folders that Syncthing shares, found by its marker, at most two steps
-/// under the root.
+/// Folders that ferry or Syncthing shares. ferry's phone app lists its
+/// folders in `.ferry/folders` under the root, one path per line; Syncthing
+/// marks its own with `.stfolder`, found at most two steps under the root.
 #[uniffi::export]
 pub fn pointer_synced(root: String) -> Vec<String> {
-    let mut out = Vec::new();
+    let mut out: Vec<String> = fs::read_to_string(Path::new(&root).join(".ferry/folders"))
+        .unwrap_or_default()
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && Path::new(l).is_dir())
+        .map(String::from)
+        .collect();
     let dirs = |p: &Path| -> Vec<PathBuf> {
         fs::read_dir(p)
             .map(|r| r.flatten().map(|d| d.path()).filter(|p| p.is_dir()).collect())
@@ -887,6 +894,7 @@ pub fn pointer_synced(root: String) -> Vec<String> {
         out.extend(dirs(&one).into_iter().filter(|two| two.join(".stfolder").exists()).map(|p| text_of(&p)));
     }
     out.sort_by(|a, b| natural_cmp(a, b));
+    out.dedup();
     out
 }
 
@@ -1831,6 +1839,14 @@ mod tests {
         fs::create_dir_all(dir.join("Documents/notes/.stfolder")).unwrap();
         fs::create_dir_all(dir.join("Android/data/.stfolder")).unwrap();
         assert_eq!(pointer_synced(s(&dir)), vec![s(&dir.join("Documents/notes")), s(&dir.join("Sync"))]);
+        // ferry's list: a folder there shows once, a missing one not at all.
+        fs::create_dir_all(dir.join("Documents/tasks")).unwrap();
+        fs::create_dir_all(dir.join(".ferry")).unwrap();
+        let list = format!("{}\n{}\n{}\n", s(&dir.join("Documents/tasks")), s(&dir.join("gone")),
+            s(&dir.join("Sync")));
+        fs::write(dir.join(".ferry/folders"), list).unwrap();
+        assert_eq!(pointer_synced(s(&dir)), vec![s(&dir.join("Documents/notes")),
+            s(&dir.join("Documents/tasks")), s(&dir.join("Sync"))]);
         assert_eq!(kind_of("a.tar.GZ", false), Kind::Archive);
         assert_eq!(kind_of(".bashrc", false), Kind::Other);
         assert_eq!(kind_of("photos.jpg", true), Kind::Dir);

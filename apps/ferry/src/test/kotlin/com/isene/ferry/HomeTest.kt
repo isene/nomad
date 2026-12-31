@@ -52,6 +52,21 @@ class HomeTest {
     }
 
     @Test
+    fun the_folder_list_for_other_apps_follows_the_settings() {
+        val top = tmp()
+        val list = File(top, ".ferry/folders")
+        val home = Home(File(tmp(), "ferry"), list)
+        assertNull(home.import(setup("notes notes", "tasks tasks"), emptyList(), File(top, "Documents")))
+        assertEquals("${File(top, "Documents/notes").path}\n${File(top, "Documents/tasks").path}\n", list.readText())
+        home.setPath("tasks", "")
+        assertEquals("${File(top, "Documents/notes").path}\n", list.readText())
+        // Nothing changed, so nothing is written.
+        list.setLastModified(1_000_000L)
+        home.publish()
+        assertEquals(1_000_000L, list.lastModified())
+    }
+
+    @Test
     fun a_broken_setup_file_is_refused_and_writes_nothing() {
         val home = Home(File(tmp(), "ferry"))
         assertNotNull(home.import("hello", emptyList(), tmp()))

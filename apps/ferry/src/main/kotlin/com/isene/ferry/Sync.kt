@@ -55,6 +55,7 @@ class Sync : Service() {
         if (started) return
         started = true
         home.trimLog()
+        home.publish()
         Os.setenv("FERRY_HOME", home.dir.path, true)
         Os.setenv("FERRY_LOG", home.log.path, true)
         thread(name = "ferry") {
@@ -77,7 +78,9 @@ class Sync : Service() {
         private const val QUIET = "sync"
         @Volatile private var started = false
 
-        fun home(ctx: Context) = Home(File(ctx.filesDir, "ferry"))
+        /** ferry's files, and the list of its folders for other apps in shared storage. */
+        fun home(ctx: Context) = Home(File(ctx.filesDir, "ferry"),
+            File(Environment.getExternalStorageDirectory(), ".ferry/folders"))
 
         /** Start syncing, if the setup is done and the folders may be read. */
         fun up(ctx: Context) {

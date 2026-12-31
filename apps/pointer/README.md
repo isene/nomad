@@ -38,7 +38,7 @@ taken back.
   app the phone picks for it; an APK goes to the installer. Pictures and
   videos show what is in them right in the list.
 - **Places.** The phone's storage and the SD card with their free space,
-  the folders Syncthing shares, and the folders you last worked in. The
+  the folders ferry or Syncthing shares, and the folders you last worked in. The
   star on a row marks that place. *Phone* opens the top of the storage,
   with every folder in it.
 - **The whole phone.** *Audio*, *Videos* and *Documents* in Places list
