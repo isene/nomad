@@ -10,7 +10,7 @@ data class Draft(val name: String, val kind: String, val title: String, val to: 
 
 /**
  * The laptop's kastrup drafts, in `drafts/` of the folder shared with the
- * laptop over Syncthing. Claude sessions write their drafts there.
+ * laptop over ferry. Claude sessions write their drafts there.
  *
  * Send moves a draft into `send/`. kastrup on the laptop takes it from
  * there within a minute and sends it as it sends a scheduled message,

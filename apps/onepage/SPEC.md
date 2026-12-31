@@ -28,12 +28,12 @@ pushes an update through `RemoteViews`.
 ## Where OnePage differs from the rest of nomad
 
 The standard nomad app shape (Rust core + Compose shell + Glance
-widget + WorkManager + Syncthing) is wrong for a launcher. OnePage
+widget + WorkManager + ferry) is wrong for a launcher. OnePage
 is almost entirely Android platform-surface code:
 
 - It is a **host of third-party widgets**, not a producer of one. Use
   `AppWidgetHost` + `AppWidgetHostView`, not Glance.
-- It has **no Syncthing data flow** in v1. Widget positions are
+- It has **no ferry data flow** in v1. Widget positions are
   device-local UI state.
 - It has **no Compose UI** for the home surface. Use traditional
   Views: a custom `FrameLayout` subclass holds the widgets. Compose
@@ -430,7 +430,7 @@ This launcher is always alive. Every cycle matters.
 
 ## Stretch goals (post-v1, do not start without owner approval)
 
-- Backup / restore via the Syncthing-synced `~/.onepage/layout.json`
+- Backup / restore via the ferry-synced `~/.onepage/layout.json`
   on the laptop. Requires the layout file to be portable (the
   appWidgetId is device-local; would need to re-bind on import).
 - Per-widget rotation lock (some widgets look bad in landscape).

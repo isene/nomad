@@ -230,7 +230,7 @@ private fun Locked(a: MainActivity) {
         Text("vault", color = Accent, fontSize = 22.sp)
         Spacer(Modifier.height(16.dp))
         if (!Environment.isExternalStorageManager()) {
-            Text("vault reads one file: the passwords in the folder Syncthing shares with the laptop. Android asks you to allow that once.", color = Dim, fontSize = 13.sp)
+            Text("vault reads one file: the passwords in the folder ferry shares with the laptop. Android asks you to allow that once.", color = Dim, fontSize = 13.sp)
             TextButton(onClick = { a.askFileAccess() }) { Text("Allow file access", color = Accent) }
         }
         OutlinedTextField(

@@ -32,7 +32,7 @@ Decide what to watch from the couch.
 
 ## Sync with the desktop
 
-Point Settings → **Ratings sync** at the Syncthing folder holding desktop
+Point Settings → **Ratings sync** at the ferry folder holding desktop
 watchit's `~/.watchit/sync/`, and four things cross over: your **ratings**,
 the **wish lists**, the **catalog** itself, and the **TMDB key** (so there
 is nothing to type in here; a key already set on this phone is left alone).
@@ -46,8 +46,8 @@ same ratings as whoever is chosen. Each person's files live in
 dump lists are shared by everyone.
 
 One file per device (`ratings-phone.json` and `catalog-phone.json` here),
-because two writers on one file is what makes Syncthing leave
-`.sync-conflict-` copies nobody reads. Each device reads them all and writes
+because two writers on one file is what makes ferry leave
+conflict copies nobody reads. Each device reads them all and writes
 only its own. The catalog is a union — each device adds titles separately and
 neither ever means "delete what I do not have" — while for ratings the newest
 timestamp per title wins,

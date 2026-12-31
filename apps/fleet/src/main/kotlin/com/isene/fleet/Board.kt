@@ -40,7 +40,7 @@ data class Session(
 /** A session's last answer in full: HyperList with the laptop's colours. */
 data class Full(val tag: String, val t: Long, val text: String)
 
-/** Whether the laptop is online, as Syncthing on the relay server sees it:
+/** Whether the laptop is online, as ferry's relay on the server sees it:
  *  `up` is null when the server cannot tell, `seen` when it last was. */
 data class Link(val up: Boolean?, val seen: Long = 0)
 

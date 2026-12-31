@@ -11,7 +11,7 @@ data class Issue(val uri: Uri, val date: String, val modified: Long)
 /**
  * Reads daily news issues (`news-YYYY-MM-DD.md`) from a SAF tree — the synced
  * ~/.news folder. Read-only: issues are produced server-side and arrive via
- * Syncthing (the folder is receive-only on the phone). Read-state is kept
+ * ferry. Read-state is kept
  * phone-locally in Prefs, not written here.
  */
 class NewsRepo(private val context: Context) {

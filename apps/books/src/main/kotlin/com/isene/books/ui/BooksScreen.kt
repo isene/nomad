@@ -880,7 +880,7 @@ private fun EmptyState(onPick: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         Text(
             "Choose your synced library folder (the one holding catalog.json and " +
-                "a books/ directory — e.g. the Syncthing ~/.library folder). Only " +
+                "a books/ directory — e.g. the ferry ~/.library folder). Only " +
                 "books you have grabbed on the laptop appear here, ready to read.",
             style = MaterialTheme.typography.bodyMedium,
         )

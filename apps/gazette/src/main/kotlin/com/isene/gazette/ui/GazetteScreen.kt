@@ -249,7 +249,7 @@ private fun EmptyState(onPick: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         Text(
             "Choose your synced news folder (the one holding " +
-                "news-YYYY-MM-DD.md issues — e.g. the Syncthing ~/.news folder).",
+                "news-YYYY-MM-DD.md issues — e.g. the ferry ~/.news folder).",
             style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(Modifier.height(18.dp))

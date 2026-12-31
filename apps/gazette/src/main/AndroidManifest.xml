@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions: the news folder (~/.news, Syncthing-shared) is reached
+    <!-- No permissions: the news folder (~/.news, ferry-shared) is reached
          through a SAF tree URI the user grants once. gazette only reads it. -->
 
     <application

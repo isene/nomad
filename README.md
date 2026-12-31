@@ -4,7 +4,7 @@
 
 The mobile half of the [Fe₂O₃ suite](https://github.com/isene/fe2o3). Each app
 carries one Fe₂O₃ workflow off the laptop and onto an Android phone, sharing a
-single Rust core and syncing data over [Syncthing](https://syncthing.net) — no
+single Rust core and syncing data over [ferry](https://github.com/isene/ferry) — no
 Google account, no cloud middleman.
 
 **Landing page:** [isene.org/nomad](https://isene.org/nomad/)
@@ -108,9 +108,9 @@ generates the Kotlin bindings at build time. The APK lands in
 ## Sync to phone
 
 Build the signed APK, drop it (and any shared data files) into a
-Syncthing-shared folder, and sideload on the phone. Per-app data —
+ferry-shared folder, and sideload on the phone. Per-app data —
 `~/.tasks/todo.hl`, `~/.astro/gear.json`, the relay gateway dir,
-`.xrpn` programs — rides the same Syncthing channel, so the phone and the
+`.xrpn` programs — rides the same ferry channel, so the phone and the
 desktop Fe₂O₃ tools share one source of truth.
 
 ## License

@@ -15,7 +15,7 @@ Your passwords on the phone, from the same encrypted file as [vault](https://git
 ## Setup
 
 1. Make the file on the laptop first: run `vault` there once.
-2. In Syncthing-Fork, accept the laptop's `gaze` folder and point it at `Documents/gaze`.
+2. Install the [ferry](https://github.com/isene/ferry) app; it brings the laptop's `gaze` folder to `Documents/gaze`.
 3. Tap *Allow file access* in the app.
 
 The gaze browser on the phone reads the same file, so the two share one folder.
@@ -23,6 +23,6 @@ The gaze browser on the phone reads the same file, so the two share one folder.
 ## Safety
 
 - The file is sealed with ChaCha20-Poly1305, under a key made by Argon2id.
-- The app has no network permission. Syncthing carries the sealed file.
+- The app has no network permission. ferry carries the sealed file.
 - No screenshots, no picture in the list of recent apps, and no Android backup.
 - The master password is never stored. The key is wiped when the app locks.

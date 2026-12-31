@@ -16,7 +16,7 @@ Notes for the phone, with tags and pictures: plain Markdown files in a folder yo
 
 ## What it does
 
-Point it at a notes folder, shared with your laptop through Syncthing.
+Point it at a notes folder, shared with your laptop through ferry.
 Every note is one text file, so nothing is locked inside the app.
 
 - **The list**: each note with its first lines, its tags, its date and its
@@ -69,7 +69,7 @@ notes it already made alone.
 
 ## Setup
 
-1. Share a folder between laptop and phone with Syncthing, such as `~/.notes`.
+1. Share a folder between laptop and phone with [ferry](https://github.com/isene/ferry), such as `~/.notes`.
 2. Tap the folder icon and choose that folder on the phone.
 3. Tap a note to edit it, or `+` to write a new one.
 

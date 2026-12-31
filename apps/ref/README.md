@@ -42,7 +42,7 @@ collections as JSON in the synced folder.
 }
 ```
 
-Drop one or more such files in a Syncthing-shared folder, then point ref's
+Drop one or more such files in a ferry-shared folder, then point ref's
 folder picker at it. They appear in the dropdown tagged "synced".
 
 ## Build

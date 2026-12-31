@@ -9,7 +9,7 @@ import uniffi.fe2o3_mobile_core.gazeVaultOpen
 import uniffi.fe2o3_mobile_core.gazeVaultSalt
 import uniffi.fe2o3_mobile_core.gazeVaultSeal
 
-/** The one setting: the folder Syncthing shares with the laptop. */
+/** The one setting: the folder ferry shares with the laptop. */
 class Prefs(context: Context) {
     private val p = context.getSharedPreferences("vault", Context.MODE_PRIVATE)
 
@@ -45,7 +45,7 @@ class Vault(private val prefs: Prefs) {
     @Synchronized
     fun unlock(master: String): String? {
         val f = file
-        if (!f.exists()) return "No password file in ${prefs.syncDir}. Share the laptop's ~/.gaze/sync with it in Syncthing."
+        if (!f.exists()) return "No password file in ${prefs.syncDir}. Let ferry bring the laptop's ~/.gaze/sync here."
         val bytes = f.readBytes()
         val s = gazeVaultSalt(bytes) ?: return "That is no password file."
         val k = gazeVaultKey(master, s)
@@ -65,7 +65,7 @@ class Vault(private val prefs: Prefs) {
         logins = emptyList()
     }
 
-    /** Read the file again when Syncthing brought a new one. True when it did. */
+    /** Read the file again when ferry brought a new one. True when it did. */
     @Synchronized
     fun refresh(): Boolean {
         val k = key ?: return false
@@ -102,7 +102,7 @@ class Vault(private val prefs: Prefs) {
             }
         }
         val next = edit(logins) ?: return refused
-        // Through a hidden temporary file, so Syncthing never sees half a file.
+        // Through a hidden temporary file, so ferry never sees half a file.
         val tmp = File(f.parentFile, ".${f.name}.tmp")
         tmp.writeBytes(gazeVaultSeal(next, k, s))
         if (!tmp.renameTo(f)) {

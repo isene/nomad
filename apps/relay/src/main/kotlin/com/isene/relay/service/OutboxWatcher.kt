@@ -11,7 +11,7 @@ import java.io.File
  * reports the outcome to outbox_status/, and (on a soft failure) keeps the
  * request to retry the next time that thread notifies.
  *
- * Syncthing writes a temp file then renames into place, so MOVED_TO is the key
+ * ferry writes a temp file then renames into place, so MOVED_TO is the key
  * event; CLOSE_WRITE covers a direct write. The service deletes the request on
  * a terminal outcome, so a paired event just no-ops (file gone).
  */

@@ -69,7 +69,7 @@ fun trackStarts(tracks: List<Track>, headings: List<Heading>): List<Float> {
  *   books/<id>/img/figN.png   — figures referenced as `[[FIG n: ...]]`
  *
  * books never writes here. Conjuring and fetching happen on the laptop and
- * arrive over Syncthing; the phone just reads what has been made.
+ * arrive over ferry; the phone just reads what has been made.
  */
 class LibraryRepo(private val context: Context) {
 

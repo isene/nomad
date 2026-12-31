@@ -13,7 +13,7 @@ import uniffi.fe2o3_mobile_core.parseGateway
  * None of these can be read over an API: Meta exposes no way to read a
  * personal conversation, and WhatsApp none at all. What there is, is the
  * notification, and relay already listens for it. This reads relay's own
- * queue on the same device — no network, no laptop, no Syncthing hop.
+ * queue on the same device — no network, no laptop, no ferry hop.
  *
  * What that buys and what it costs: a notification carries a sender and
  * a line of preview, so that is the whole message. No history, no

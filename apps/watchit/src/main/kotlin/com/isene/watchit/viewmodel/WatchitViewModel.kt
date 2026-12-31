@@ -113,7 +113,7 @@ class WatchitViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Re-read the shared folder. Called on start and on every resume —
      *  the desktop may have rated something while the app was backgrounded,
-     *  and Syncthing drops the file in without telling anyone.
+     *  and ferry drops the file in without telling anyone.
      *
      *  Also picks up what else the folder carries: titles the desktop
      *  added, and the TMDB key, so it never has to be typed in here. */

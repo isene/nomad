@@ -7,7 +7,7 @@ import android.net.Uri
  * Persisted config. The OpenAI key can come from one of two places:
  *
  *  - a **key file** (a SAF document URI) read live on each transcription —
- *    point it at a Syncthing-synced file (e.g. ~/.tasks/openai.key) and the
+ *    point it at a ferry-synced file (e.g. ~/.tasks/openai.key) and the
  *    key never gets copied into the app; rotating it on the laptop just
  *    propagates. This is the recommended path.
  *  - a key **typed in Settings**, stored in app prefs (fallback).

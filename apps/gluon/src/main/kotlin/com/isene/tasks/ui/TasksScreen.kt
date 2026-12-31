@@ -519,7 +519,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     "A hyperlist editor for your todo.hl, synced from your " +
-                        "laptop via Syncthing.",
+                        "laptop via ferry.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.size(12.dp))
@@ -610,7 +610,7 @@ private fun EmptyState(onPick: () -> Unit, modifier: Modifier = Modifier) {
         Text("Pick your todo.hl", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.size(8.dp))
         Text(
-            "Choose the file Syncthing dropped on your phone " +
+            "Choose the file ferry dropped on your phone " +
                 "(e.g. Documents/tasks/todo.hl).",
             style = MaterialTheme.typography.bodyMedium,
         )

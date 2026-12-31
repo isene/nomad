@@ -37,7 +37,7 @@ have already made and lets you read them anywhere, offline.
   stays on while a track plays. Tracks are made on the laptop, never here.
 - **Synced bookmark**: tap the bookmark icon to set/move your place; the reader
   resumes there next time. Positions live in a small writable `~/.library-state`
-  Syncthing folder (granted once), so the bookmark follows you to/from the
+  ferry folder (granted once), so the bookmark follows you to/from the
   laptop `library` reader.
 
 ## How it stays cheap
@@ -60,8 +60,8 @@ have already made and lets you read them anywhere, offline.
                                     chapter heading, numbered, or one per book)
 ```
 
-Get the folder onto the phone with a Syncthing folder pointing at `~/.library`
-(read-only on the phone is fine — books never writes).
+Get the folder onto the phone with [ferry](https://github.com/isene/ferry):
+`ferry add ~/.library` on the laptop, and the phone gets `Documents/library`.
 
 ## Build
 

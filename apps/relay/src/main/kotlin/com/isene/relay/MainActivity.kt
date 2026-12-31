@@ -164,7 +164,7 @@ private fun RelayScreen() {
         ) {
             Text(
                 "Notification gateway for kastrup. Captures incoming messages " +
-                    "and fires replies, syncing to the laptop over Syncthing.",
+                    "and fires replies, syncing to the laptop over ferry.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.size(20.dp))
@@ -243,8 +243,8 @@ private fun RelayScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                "Point Syncthing-Fork at this folder (share it with the laptop's " +
-                    "~/.kastrup/gateway/).",
+                "In the ferry app, set the kastrup-gateway folder to this one " +
+                    "(the laptop's ~/.kastrup/gateway/).",
                 style = MaterialTheme.typography.bodySmall,
             )
 
@@ -364,8 +364,8 @@ private fun RelayScreen() {
                             "two rows above).\n" +
                             "2. Toggle the apps to relay; toggle SMS to grant " +
                             "SMS + Contacts.\n" +
-                            "3. Point Syncthing-Fork at the sync folder shown " +
-                            "above, shared with the laptop's ~/.kastrup/gateway/.\n" +
+                            "3. In the ferry app, set the kastrup-gateway folder " +
+                            "to the sync folder shown above.\n" +
                             "Messages then flow to kastrup; replies sent there " +
                             "fire back automatically.",
                         style = MaterialTheme.typography.bodySmall,

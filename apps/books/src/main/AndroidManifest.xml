@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions: the library folder (~/.library, Syncthing-shared) is
+    <!-- No permissions: the library folder (~/.library, ferry-shared) is
          reached through a SAF tree URI the user grants once. books only reads
          it; conjuring/fetching books happens on the laptop. -->
 

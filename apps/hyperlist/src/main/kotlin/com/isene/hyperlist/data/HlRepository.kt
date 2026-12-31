@@ -15,7 +15,7 @@ import uniffi.fe2o3_mobile_core.serializeDoc
  * in SharedPreferences by the ViewModel.
  *
  * One contiguous "wt" write per save keeps the window where a concurrent
- * Syncthing scan could see a half file as small as SAF allows.
+ * ferry read could see a half file as small as SAF allows.
  */
 class HlRepository(private val context: Context) {
 

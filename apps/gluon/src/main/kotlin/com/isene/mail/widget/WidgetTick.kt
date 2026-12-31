@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Every ten minutes while the phone is in use, the widget does what
  * opening the app does: it takes in the chats the relay dropped and the
- * mail read on the laptop, both files Syncthing brings, and redraws when
+ * mail read on the laptop, both files ferry brings, and redraws when
  * the summary moved. No network: new mail still comes with the fetch.
  *
  * The alarm is `RTC`, never `RTC_WAKEUP`, so a sleeping phone is left

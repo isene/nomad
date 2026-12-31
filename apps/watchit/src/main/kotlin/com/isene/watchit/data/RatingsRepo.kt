@@ -10,12 +10,12 @@ import uniffi.fe2o3_mobile_core.serializeRatings
 
 /**
  * My 1-10 ratings, in the folder shared with the desktop watchit TUI
- * over Syncthing (`~/.watchit/sync/` there, a folder you pick once
+ * over ferry (`~/.watchit/sync/` there, a folder you pick once
  * here).
  *
  * One file per device: this phone owns `ratings-phone.json` and never
- * writes anyone else's, so there is nothing for Syncthing to leave a
- * `.sync-conflict-` copy of. A read merges every `ratings-*.json` in
+ * writes anyone else's, so there is nothing for ferry to leave a
+ * conflict copy of. A read merges every `ratings-*.json` in
  * the folder; newest timestamp per title wins. The merge itself lives
  * in the Rust core, so both ends resolve a disagreement identically.
  */

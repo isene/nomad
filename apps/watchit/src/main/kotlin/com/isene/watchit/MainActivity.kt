@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         com.isene.update.Update.check(this)
     }
 
-    /** Syncthing drops a new ratings file in without telling anyone, so
+    /** ferry drops a new ratings file in without telling anyone, so
      *  re-read the shared folder whenever we come back to the front. */
     override fun onResume() {
         super.onResume()

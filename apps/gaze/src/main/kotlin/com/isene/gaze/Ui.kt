@@ -393,7 +393,7 @@ private fun TabsScreen(a: MainActivity) {
 private fun LaptopTabsScreen(a: MainActivity) {
     val list = remember { gazeLaptopTabs(a.store.readText(a.store.laptopTabs)) }
     Sheet("Laptop tabs", a) {
-        if (list.isEmpty()) Text("None yet. gaze on the laptop shares its open tabs through Syncthing.", color = Dim, modifier = Modifier.padding(12.dp))
+        if (list.isEmpty()) Text("None yet. gaze on the laptop shares its open tabs through ferry.", color = Dim, modifier = Modifier.padding(12.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(list) { t ->
                 val color = runCatching { Color(android.graphics.Color.parseColor(t.color)) }.getOrNull()
@@ -416,7 +416,7 @@ private fun LaptopTabsScreen(a: MainActivity) {
 private fun BookmarksScreen(a: MainActivity) {
     val list = remember { a.places.bookmarks() }
     Sheet("Bookmarks", a) {
-        if (list.isEmpty()) Text("None yet. The laptop's bookmarks arrive through Syncthing.", color = Dim, modifier = Modifier.padding(12.dp))
+        if (list.isEmpty()) Text("None yet. The laptop's bookmarks arrive through ferry.", color = Dim, modifier = Modifier.padding(12.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(list) { b ->
                 Row2(b.title.ifEmpty { shown(b.url) }, shown(b.url), false, {
@@ -484,7 +484,7 @@ private fun SettingsScreen(a: MainActivity) {
             TextButton(onClick = { a.loadAds(fetch = true) }) { Text("Fetch the ad list again", color = Accent) }
             Text(
                 "Passwords, bookmarks and the tabs sent across live in the synced folder. " +
-                    "Share it with the laptop's ~/.gaze/sync/ in Syncthing.",
+                    "ferry brings it from the laptop's ~/.gaze/sync/.",
                 color = Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp),
             )
         }

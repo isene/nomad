@@ -23,7 +23,7 @@ replacing the headless Firefox/Marionette session kastrup used to drive.
   WhatsApp, Messenger, Instagram, SMS (native), Discord, LinkedIn, and Reddit
 - **Add app…** — pick any other installed chat app to relay it too (stored in
   on-device prefs, so app-specific identifiers never enter the repo)
-- Writes each as uniform JSON into a [Syncthing](https://syncthing.net)-shared
+- Writes each as uniform JSON into a [ferry](https://github.com/isene/ferry)-shared
   `inbound/` folder that kastrup drains
 - **Direct Reply** — kastrup queues a reply into `outbox/`, relay fires the
   notification's RemoteInput action (or sends the SMS natively). The cached
@@ -51,8 +51,8 @@ export ANDROID_NDK_HOME="$HOME/.android-sdk/ndk/27.2.12479018"
 ```
 
 APK → `apps/relay/build/outputs/apk/release/`. Sync and sideload; grant
-Notification access + All-files access, and point Syncthing-Fork at the
-gateway folder shared with the laptop's `~/.kastrup/gateway/`.
+Notification access + All-files access, and in the ferry app set the
+`kastrup-gateway` folder to relay's gateway folder (`Documents/kastrup-gw`).
 
 ## License
 

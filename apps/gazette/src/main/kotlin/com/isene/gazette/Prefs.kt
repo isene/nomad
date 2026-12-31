@@ -3,9 +3,8 @@ package com.isene.gazette
 import android.content.Context
 
 /** Persists the SAF tree URI of the news folder (~/.news) and the set of
- *  read dates. Both are phone-local: ~/.news is receive-only on the phone, so
- *  a read-state file there gets reverted by Syncthing — SharedPreferences is
- *  the reliable store. */
+ *  read dates. Both are phone-local: the phone writes nothing into ~/.news,
+ *  which the server fills. */
 object Prefs {
     private const val PREFS = "gazette_prefs"
     private const val KEY_FOLDER = "folder_uri"

@@ -10,7 +10,7 @@ import uniffi.fe2o3_mobile_core.serializeReadMarks
 
 /**
  * Which messages have been read, in the folder shared with the laptop
- * over Syncthing.
+ * over ferry.
  *
  * One file per device. A read merges every `mail-read-*.json`; newest
  * timestamp per Message-ID wins, and the merge itself lives in the Rust

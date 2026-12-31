@@ -32,7 +32,7 @@ class TaskRepository(private val context: Context) {
         // so new tasks should be the first thing seen. inbox_first keeps every
         // other category's order; a later save just writes Inbox-first too.
         // Keep the widget's local copy honest when the file changed
-        // underneath us (Syncthing, or an edit on the laptop).
+        // underneath us (ferry, or an edit on the laptop).
         cacheForWidget(context, text)
         return inboxFirst(parse(text))
     }
@@ -52,7 +52,7 @@ class TaskRepository(private val context: Context) {
          * A copy of the list in the app's own filesDir, for the widget.
          *
          * Reading the real file means a SAF round trip through the
-         * documents provider on a Syncthing folder — hundreds of
+         * documents provider on a ferry folder — hundreds of
          * milliseconds, paid on every launcher redraw. This is a plain
          * local read.
          */

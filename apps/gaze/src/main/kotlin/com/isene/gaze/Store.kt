@@ -40,7 +40,7 @@ class Store(context: Context, private val prefs: Prefs) {
 
     fun canReachSync(): Boolean = Environment.isExternalStorageManager()
 
-    /** Write through a hidden temporary file, so Syncthing never sees half a file. */
+    /** Write through a hidden temporary file, so ferry never sees half a file. */
     fun write(f: File, bytes: ByteArray) {
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, ".${f.name}.tmp")
@@ -109,7 +109,7 @@ class Vault(private val store: Store) {
         logins = emptyList()
     }
 
-    /** Read the file again when Syncthing brought a new one. */
+    /** Read the file again when ferry brought a new one. */
     @Synchronized
     fun refresh() {
         val k = key ?: return

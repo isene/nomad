@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 /**
  * Shared config + paths for the notification gateway. The gateway dir is a
- * real path under shared storage (so Syncthing-Fork can sync it and the app
+ * real path under shared storage (so ferry can sync it and the app
  * can watch it with FileObserver). Subdirs:
  *   inbound/        phone -> laptop : captured message JSON (kastrup drains)
  *   outbox/         laptop -> phone : reply requests (relay drains + fires)
@@ -131,7 +131,7 @@ object Gateway {
      * this same phone.
      *
      * Not a nicety: kastrup on the laptop *drains* `inbound/`, deleting
-     * each file as it ingests it, and Syncthing carries that deletion
+     * each file as it ingests it, and ferry carries that deletion
      * straight back here. Two readers over one queue means whoever is
      * slower gets nothing, and the phone — fetching every quarter of an
      * hour — would always be the slower one.
@@ -141,7 +141,7 @@ object Gateway {
      */
     fun phoneDir(c: Context) = File(dir(c), "phone").apply { mkdirs() }
     /** Still-image attachments referenced by inbound JSON, relative to the
-     *  Syncthing root as "media/<name>". Kastrup drains these like the JSON. */
+     *  synced folder's root as "media/<name>". Kastrup drains these like the JSON. */
     fun mediaDir(c: Context) = File(inboundDir(c), "media").apply { mkdirs() }
     fun outboxDir(c: Context) = File(dir(c), "outbox").apply { mkdirs() }
     /** Per-request delivery results the relay writes back for kastrup to read:

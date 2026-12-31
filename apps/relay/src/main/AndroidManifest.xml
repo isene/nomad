@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Real-path access to the Syncthing-shared gateway folder under shared
+    <!-- Real-path access to the ferry-shared gateway folder under shared
          storage, so the outbox can be watched with inotify (FileObserver,
          event-driven) instead of polled. Sideload-only app; not for Play. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />

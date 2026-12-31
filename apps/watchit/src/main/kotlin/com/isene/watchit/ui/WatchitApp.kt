@@ -330,7 +330,7 @@ private fun SettingsDialog(vm: WatchitViewModel, onDismiss: () -> Unit) {
                     )
                 }
                 Text(
-                    "The Syncthing folder holding desktop watchit's ~/.watchit/sync/. " +
+                    "The ferry folder holding desktop watchit's ~/.watchit/sync/. " +
                         "Each device writes only its own ratings file, so nothing collides.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.secondary,

@@ -27,8 +27,8 @@ class GazetteViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Dates (YYYY-MM-DD) the user has read. Stored phone-locally in
      *  SharedPreferences (see Prefs). Drives the ✓ on the date tabs.
-     *  Not synced: ~/.news is receive-only on the phone, so writing there
-     *  gets reverted by Syncthing — local storage is the reliable path. */
+     *  Not synced: the phone writes nothing into ~/.news, which the
+     *  server fills. */
     val readDates = mutableStateListOf<String>()
 
     init {

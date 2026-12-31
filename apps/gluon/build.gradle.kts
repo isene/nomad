@@ -222,7 +222,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
-    // SAF access to the Syncthing folder holding the shared read state.
+    // SAF access to the ferry folder holding the shared read state.
     implementation(libs.androidx.documentfile)
     // Dragging tasks into order.
     implementation(libs.reorderable)

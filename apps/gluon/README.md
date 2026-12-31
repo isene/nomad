@@ -32,7 +32,7 @@ Four tabs at the bottom:
   you pick. See [docs/mail.md](docs/mail.md).
 - **Calendar**: the phone's calendars as a month and an agenda, with
   reminders and guests you invite. See [docs/tock.md](docs/tock.md).
-- **Tasks**: `~/.tasks/todo.hl` over Syncthing, with reminders for
+- **Tasks**: `~/.tasks/todo.hl` over ferry, with reminders for
   stamped items. See [docs/tasks.md](docs/tasks.md).
 
 A tab keeps its place while you look at another: a half-written mail is

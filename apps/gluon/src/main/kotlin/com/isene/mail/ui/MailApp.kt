@@ -558,7 +558,7 @@ private fun SettingsDialog(vm: MailViewModel, onDismiss: () -> Unit) {
                     )
                 }
                 Text(
-                    "The Syncthing folder the laptop writes its read state into. " +
+                    "The ferry folder the laptop writes its read state into. " +
                         "Each device writes only its own file, so nothing collides.",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.secondary,

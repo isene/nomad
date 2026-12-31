@@ -4,7 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Real-path access to the Syncthing folder shared with the laptop's
+    <!-- Real-path access to the ferry folder shared with the laptop's
          ~/.gaze/sync/ (passwords, bookmarks, tabs sent across). Sideload
          only, like relay. -->
     <uses-permission

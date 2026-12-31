@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Every ten minutes while the phone is in use, the widget reads todo.hl
- * again and redraws when Syncthing brought a changed file. Until this,
+ * again and redraws when ferry brought a changed file. Until this,
  * only opening the app read the file.
  *
  * The alarm is `RTC`, never `RTC_WAKEUP`, so a sleeping phone is left

@@ -381,7 +381,7 @@ private fun SettingsContent(modifier: Modifier, onClose: () -> Unit) {
         Spacer(Modifier.size(8.dp))
         TargetRow("Key file", keyFileName, "synced openai.key") { pickKey.launch(arrayOf("*/*")) }
         Text(
-            "Recommended: point at a Syncthing-synced openai.key. It's read " +
+            "Recommended: point at a ferry-synced openai.key. It's read " +
                 "when transcribing and never copied in, so rotating it on the " +
                 "laptop just propagates. Takes precedence over the field below.",
             style = MaterialTheme.typography.bodySmall,

@@ -186,7 +186,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.coil.compose)
-    // SAF access to the Syncthing folder holding the shared ratings.
+    // SAF access to the ferry folder holding the shared ratings.
     implementation(libs.androidx.documentfile)
     implementation(libs.okhttp)
 

@@ -3,7 +3,7 @@
 // The password file is the laptop's, byte for byte: "GAZE1", a 16-byte
 // salt, a 12-byte nonce, then the JSON list of logins sealed with
 // ChaCha20-Poly1305 under a key that Argon2id makes from the master
-// password. Syncthing carries it between the two, with the bookmarks and
+// password. ferry carries it between the two, with the bookmarks and
 // the tabs sent across, in ~/.gaze/sync/ on the laptop.
 //
 // Kotlin owns every file. These functions take and give bytes and text.
@@ -400,7 +400,7 @@ impl Places {
         })
     }
 
-    /// Take the bookmark file again, after Syncthing brought a new one.
+    /// Take the bookmark file again, after ferry brought a new one.
     pub fn set_bookmarks(&self, text: String) {
         self.inner.lock().unwrap().bookmarks = parse_bookmarks(&text);
     }

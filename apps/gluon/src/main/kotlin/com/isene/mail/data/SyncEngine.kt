@@ -31,7 +31,7 @@ object SyncEngine {
 
     /**
      * The relay's queue, and nothing else. No radio, no server, no
-     * Syncthing hop — relay wrote those files on this same phone, so
+     * ferry hop — relay wrote those files on this same phone, so
      * picking them up costs one directory listing.
      *
      * Which is why it is not part of [fetch]: waiting fifteen minutes

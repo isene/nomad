@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // The list is read when the app comes to the front, so notes that
-        // Syncthing brought in the meantime show up. Nothing runs between.
+        // ferry brought in the meantime show up. Nothing runs between.
         if (!vm.editing) vm.refresh()
     }
 

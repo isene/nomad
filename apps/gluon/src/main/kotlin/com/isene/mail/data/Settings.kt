@@ -61,7 +61,7 @@ data class View(
 
 /**
  * Config, kept on the phone only. Credentials are pasted in once and
- * live in this app's private prefs — deliberately NOT in the Syncthing
+ * live in this app's private prefs — deliberately NOT in the ferry
  * folder, which is a shared surface and has no business holding a
  * refresh token.
  */

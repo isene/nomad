@@ -41,7 +41,7 @@ class Settings(ctx: Context) {
         get() = p.getFloat("wind_limit", 8.0f).toDouble()
         set(v) = p.edit().putFloat("wind_limit", v.toFloat()).apply()
 
-    /** SAF URI of the Syncthing-shared gear.json (null until picked). */
+    /** SAF URI of the ferry-shared gear.json (null until picked). */
     var gearUri: String?
         get() = p.getString("gear_uri", null)
         set(v) = p.edit().putString("gear_uri", v).apply()

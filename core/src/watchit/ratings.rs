@@ -3,8 +3,8 @@
 // The wire format is desktop watchit's `~/.watchit/sync/ratings-*.json`:
 // a JSON object keyed by catalog id, `{"278": {"score": 9, "ts": ...,
 // "title": "...", "year": 1994}}`. One file per device, because the
-// folder is a Syncthing share and two writers on one file is what
-// leaves `.sync-conflict-` copies nobody reads. Every device reads them
+// folder is a ferry folder and two writers on one file is what
+// leaves conflict copies nobody reads. Every device reads them
 // all and writes only its own; newest timestamp per title wins.
 //
 // Two details that look like over-engineering and are not:

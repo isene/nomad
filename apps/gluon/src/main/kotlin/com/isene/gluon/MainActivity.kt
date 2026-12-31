@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
         com.isene.mail.data.ImapRepo.keep = true
     }
 
-    /** Syncthing may have dropped in a new read-state file, and the
+    /** ferry may have dropped in a new read-state file, and the
      *  background worker may have fetched mail into the store. */
     override fun onResume() {
         super.onResume()

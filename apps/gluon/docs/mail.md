@@ -99,7 +99,7 @@ database and from the Maildir; Gmail keeps its own copy.
 ## Setup
 
 1. On the laptop, run `gluon-setup`. It writes one file,
-   `gluon-setup.json`, into a folder Syncthing shares with the phone:
+   `gluon-setup.json`, into a folder ferry shares with the phone:
    every Gmail account's client id, secret and refresh token, the feeds
    from kastrup's RSS source, the Discord bot token and channels, the
    phone's views and send-as lines, and a Microsoft 365 login if
@@ -107,7 +107,7 @@ database and from the Maildir; Gmail keeps its own copy.
 2. In gluon, tap **Load setup file** (on the empty Messages screen, or at
    the top of ⋮ → Settings) and pick that file. gluon sets everything
    from it and then deletes it: a refresh token is the whole login.
-3. **⋮ → Settings → Pick the shared mail folder**: the Syncthing folder
+3. **⋮ → Settings → Pick the shared mail folder**: the ferry folder
    carrying kastrup's `~/.kastrup/sync`. It shares what you have read
    with the laptop.
 4. **↻** fetches headers. Bodies download when you open a message, not
@@ -246,11 +246,11 @@ None of these can be read over an API. Meta exposes no way to read a
 personal Messenger or Instagram conversation, and WhatsApp none at all.
 What exists is the notification, and [relay](../relay/) already listens
 for it — so this reads relay's own queue on the same device. No network,
-no laptop, no Syncthing hop.
+no laptop, no ferry hop.
 
 Relay writes captured messages twice: `inbound/` for the laptop and
 `phone/` for this app. Two queues, because kastrup on the laptop
-*deletes* from `inbound/` as it ingests and Syncthing carries that
+*deletes* from `inbound/` as it ingests and ferry carries that
 deletion back — one queue with two readers starves the slower, which
 would always be the phone.
 

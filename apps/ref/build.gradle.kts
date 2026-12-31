@@ -9,7 +9,7 @@ plugins {
 // ref is an offline reference reader: pure Kotlin/Compose, no Rust core. It
 // shows a list of titled entries per collection with a reader + in-text find.
 // Public collections ship in assets/; private ones load from a SAF folder
-// (Syncthing) so copyrighted/personal corpora never enter the repo.
+// (ferry) so copyrighted/personal corpora never enter the repo.
 
 val keyProps = Properties().apply {
     val f = project.file("key.properties")

@@ -27,7 +27,7 @@ The XRPN calculator, faithful to the desktop down to the number formatting.
 - **Alpha register** — type `"text"` to set it (`>"x"` / `"|x"` to append) and
   the alpha command set: ALENG, AROT, ASHF, XTOA, ATOX, ANUM, ARCL, ASTO, POSA, CLA
 - **State persists** across launches (stack, registers, flags, mode)
-- **FOCAL program runner** — load `.xrpn` programs from a Syncthing-synced
+- **FOCAL program runner** — load `.xrpn` programs from a ferry-synced
   folder and RUN / single-step them: labels, GTO/XEQ/RTN/END, conditionals,
   ISG/DSE, PROMPT/VIEW
 

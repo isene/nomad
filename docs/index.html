@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>nomad: Fe2O3 on the phone</title>
-  <meta name="description" content="nomad is the mobile half of the Fe2O3 suite. One Android repo: a shared Rust core (UniFFI) under thin Kotlin/Compose shells. Twenty-one apps, synced over Syncthing.">
+  <meta name="description" content="nomad is the mobile half of the Fe2O3 suite. One Android repo: a shared Rust core (UniFFI) under thin Kotlin/Compose shells. Twenty-one apps, synced over ferry.">
   <link rel="icon" href="img/nomad.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <meta property="og:title" content="nomad: Fe2O3 on the phone">
-  <meta property="og:description" content="The mobile half of Fe2O3: one Rust core, twenty-one Kotlin/Compose apps, synced over Syncthing. No Google account, no cloud.">
+  <meta property="og:description" content="The mobile half of Fe2O3: one Rust core, twenty-one Kotlin/Compose apps, synced over ferry. No Google account, no cloud.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="img/nomad.svg">
 </head>
@@ -21,7 +21,7 @@
       <p class="tagline">
         The mobile half of the <a href="https://github.com/isene/fe2o3" style="color:var(--accent-glow)">Fe<sub>2</sub>O<sub>3</sub></a>
         suite. One Rust core, twenty-one Kotlin&nbsp;/&nbsp;Compose apps,
-        synced over Syncthing, with no Google account and no cloud middleman.
+        synced over ferry, with no Google account and no cloud middleman.
       </p>
       <div class="cta">
         <a href="#get" class="primary">Download for Android (APK)</a>
@@ -108,9 +108,9 @@
           </p>
         </div>
         <div class="feature">
-          <h3>Syncthing, not cloud</h3>
+          <h3>ferry, not cloud</h3>
           <p>
-            Data rides the same <a href="https://syncthing.net" style="color:var(--green)">Syncthing</a>
+            Data rides the same <a href="https://github.com/isene/ferry" style="color:var(--green)">ferry</a>
             channel the desktop already uses: <code>todo.hl</code>,
             <code>gear.json</code>, the relay gateway, <code>.xrpn</code>
             programs. One source of truth, no account, no middleman.
@@ -346,7 +346,7 @@
           <p class="card-desc">
             The laptop browser's best parts around Android's own WebView. Send
             a tab to the laptop and back. The laptop's encrypted passwords and
-            its bookmarks, shared over Syncthing. Ads blocked from the same
+            its bookmarks, shared over ferry. Ads blocked from the same
             hosts list, dark pages, and the page handed to the Claude app to ask
             about.
           </p>
@@ -458,7 +458,7 @@
           </div></div>
           <p class="card-desc">
             Every password from the laptop's encrypted file, shared over
-            Syncthing. Type to find one; a tap copies its password, and
+            ferry. Type to find one; a tap copies its password, and
             the clipboard is emptied 30 seconds later. Tags are tabs.
             Change an entry or add one, and the laptop has it too. It
             locks with the screen, and it cannot reach the network.
@@ -491,7 +491,7 @@
       <h2>Build &amp; sideload</h2>
       <p class="section-intro">
         Clone the monorepo, build the app you want, drop the signed APK in
-        a Syncthing-shared folder, and sideload it on the phone:
+        a ferry-shared folder, and sideload it on the phone:
       </p>
       <pre><span class="comment"># host tests for the shared Rust core (no emulator needed)</span>
 <span class="cmd">PATH="/usr/bin:$PATH" cargo test -p fe2o3-mobile-core</span>

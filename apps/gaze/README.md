@@ -25,7 +25,7 @@ The laptop browser's best parts on the phone, around Android's own WebView.
 ## Setup
 
 1. Grant *All files access* from the settings screen.
-2. In Syncthing-Fork, accept the laptop's `gaze` folder and point it at `Documents/gaze` (the default in the settings).
+2. Install the [ferry](https://github.com/isene/ferry) app; it brings the laptop's `gaze` folder to `Documents/gaze` (the default in the settings).
 3. Install the Claude app to ask about pages.
 
 Everything else is local: the history, the per-site dark and desktop choices, the ad list, the settings.

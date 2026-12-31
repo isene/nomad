@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 /**
  * Lists / reads / writes / creates plain-text notes in a SAF tree, and the
  * pictures in its img/ folder. Editing stays purely on-device; the folder
- * is a Syncthing-shared notes dir.
+ * is a ferry-shared notes dir.
  */
 class NotesRepo(private val context: Context) {
 

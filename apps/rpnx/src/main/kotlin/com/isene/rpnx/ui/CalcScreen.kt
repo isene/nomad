@@ -290,7 +290,7 @@ private fun ProgramSheet(vm: CalcViewModel, prog: ProgUi, onDismiss: () -> Unit)
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Programs", fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(
-                "Pick the Syncthing folder holding your .xrpn / .txt programs, then tap one to load.",
+                "Pick the ferry folder holding your .xrpn / .txt programs, then tap one to load.",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary,
             )
             OutlinedButton(onClick = { picker.launch(null) }, modifier = Modifier.fillMaxWidth()) {

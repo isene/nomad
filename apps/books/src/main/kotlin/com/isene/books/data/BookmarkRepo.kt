@@ -8,10 +8,9 @@ import java.util.Locale
 
 /**
  * Synced reading positions, in the writable `~/.library-state` folder (a
- * separate sendreceive Syncthing share, since the library mirror itself is
- * read-only). One file per book — `<id>.json` = {"pos": 0..1, "updated":
+ * ferry folder of its own, beside the library itself). One file per book — `<id>.json` = {"pos": 0..1, "updated":
  * epoch} — so the bookmark follows you between the laptop `library` and
- * this reader. Last write wins; Syncthing resolves the file.
+ * this reader. Last write wins; ferry keeps the newest under the name.
  */
 class BookmarkRepo(private val context: Context) {
 

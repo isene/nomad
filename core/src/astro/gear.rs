@@ -1,6 +1,6 @@
 // Gear: telescope/eyepiece/misc catalog + optics math, ported from
 // astro/src/gear/{optics,data}.rs. The catalog (Store) serializes
-// byte-compatibly with desktop astro's ~/.astro/gear.json so the Syncthing-
+// byte-compatibly with desktop astro's ~/.astro/gear.json so the ferry-
 // shared file round-trips. The TUI-only Config (colors) is intentionally
 // dropped — Compose themes itself. Kotlin owns file I/O (to the synced path);
 // this module owns the model + math + cross-mode synergy.

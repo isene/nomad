@@ -6,7 +6,7 @@ The Tasks tab of [gluon](../README.md).
 
 Edits the same `~/.tasks/todo.hl` 2-level [HyperList](https://isene.org/hyperlist/)
 that scribe edits on the laptop and kastrup's `z` triage appends to. The list
-rides over [Syncthing](https://syncthing.net), so a change on either device
+rides over [ferry](https://github.com/isene/ferry), so a change on either device
 shows up on the other — no Google account, no cloud middleman.
 
 - Two-level hyperlist (categories → items), parsed and serialized by the Rust core

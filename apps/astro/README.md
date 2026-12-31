@@ -34,7 +34,7 @@ Everything the desktop astro panel gives you, in your pocket at the telescope.
 **Gear mode**
 - Telescope / eyepiece / misc catalog with live optics maths
 - Exit-pupil suitability bands; cross-mode "recommended eyepiece for tonight"
-- `gear.json` is shared with desktop astro over [Syncthing](https://syncthing.net)
+- `gear.json` is shared with desktop astro over [ferry](https://github.com/isene/ferry)
   (the desktop `~/.astro/gear.json` is a symlink into the synced folder)
 
 Ephemeris wraps the dependency-free [orbit](https://github.com/isene/orbit)
