@@ -238,7 +238,9 @@ fun MessageScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
                     }
                 },
-                title = { Text(mail.subject, maxLines = 1, fontSize = 16.sp) },
+                // The subject sits above the headers, where it has room to
+                // wrap; here the four buttons left room for one character.
+                title = {},
                 actions = {
                     // A feed has nobody to answer. Everything else does:
                     // mail by mail, a channel post on the channel, a
@@ -342,6 +344,9 @@ fun MessageScreen(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (mail.subject.isNotBlank()) {
+                Text(mail.subject, Modifier.padding(bottom = 6.dp), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
             // The same two fields mean different things per channel, so
             // they are labelled for the channel rather than for mail.
             HeaderRow(
