@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -132,6 +133,7 @@ fun OrreryScreen(place: Place, askLocation: (() -> Unit)?) {
     ) {
         Dial(Face(day, now, clouds, moon, minute, zone, place), { millis }, Modifier.fillMaxWidth().padding(6.dp))
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            day?.let { RiseSet(it, minute, zone) }
             day?.let { Next(it, minute, zone) }
             day?.let { Tonight(it, clouds, zone) }
             now?.let { n -> day?.let { MoonPart(n, it, events, zone) } }
@@ -169,6 +171,27 @@ private val MARK_COLOURS = mapOf(
     "astro dawn" to Color(0xFF6F7FD8), "astro dusk" to Color(0xFF6F7FD8),
     "moonrise" to Color(0xFFE9E6DC), "moonset" to Color(0xFFE9E6DC),
 )
+
+/** The next rise and set of the Sun and the Moon in big figures, the
+ *  easy read he asked for on 2027-01-02. A dash when none comes in 24 h. */
+@Composable
+private fun RiseSet(day: ClockDay, minute: Long, zone: ZoneId) {
+    fun at(kind: String) = day.marks.firstOrNull { it.kind == kind && it.at > minute }?.let { hm(it.at, zone) } ?: "–"
+    val big = BODY.copy(fontSize = 28.sp)
+    Spacer(Modifier.height(10.dp))
+    Row {
+        Spacer(Modifier.width(88.dp))
+        Text("RISE", style = HEAD, modifier = Modifier.width(110.dp))
+        Text("SET", style = HEAD)
+    }
+    listOf(Triple("Sun", "sunrise", "sunset"), Triple("Moon", "moonrise", "moonset")).forEach { (name, r, s) ->
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(name, style = BODY.copy(fontSize = 19.sp), modifier = Modifier.width(88.dp).padding(bottom = 4.dp))
+            Text(at(r), style = big.copy(color = MARK_COLOURS[r] ?: IVORY), modifier = Modifier.width(110.dp))
+            Text(at(s), style = big.copy(color = MARK_COLOURS[s] ?: IVORY))
+        }
+    }
+}
 
 @Composable
 private fun Next(day: ClockDay, minute: Long, zone: ZoneId) {
@@ -227,9 +250,6 @@ private fun MoonPart(now: ClockNow, day: ClockDay, events: List<ClockEvent>, zon
     Head("Moon")
     Text("${now.moonName}, ${(now.moonLit * 100).roundToInt()} % lit, ${"%.1f".format(Locale.US, now.moonAge)} days old",
         style = BODY.copy(color = look("moon").colour))
-    val t = day.tracks.firstOrNull { it.name == "moon" }
-    val times = listOfNotNull(t?.rise?.let { "rises ${hm(it, zone)}" }, t?.set?.let { "sets ${hm(it, zone)}" })
-    if (times.isNotEmpty()) Text(times.joinToString(" · ").replaceFirstChar { it.uppercase() }, style = SMALL)
     val next = events.filter { it.kind == "moon" && (it.text.startsWith("Full") || it.text.startsWith("New")) }.take(2)
     if (next.isNotEmpty()) Text(next.joinToString(" · ") { "${it.text.lowercase().replaceFirstChar { c -> c.uppercase() }} ${dateOf(it.at, zone)}" }, style = SMALL)
 }
